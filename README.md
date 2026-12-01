@@ -12,6 +12,7 @@ Formally verified in **Lean 4.36.0 + Mathlib4** (`5,869` total lines across `5` 
 > Resolving the sole explicitly stated Section 3 conjecture of Kai-Uwe Schmidt and Charlene Weiß, *The linear programming optimum for packings in classical association schemes* ([`arXiv:2508.12806v2`](https://arxiv.org/abs/2508.12806), March 27, 2026; anchored in *Combinatorial Theory* 3(1) (2023), [`arXiv:2203.06709v2`](https://arxiv.org/abs/2203.06709) Corollary 3.4(d)), and filling the missing odd-`n`, odd-`t_ekr` Erdős–Ko–Rado parity in Corollary 3.4(7)/(g) and Proposition 3.5(3)/(c).
 
 - **Repository:** [`kpcpark/dn-odd-lp`](https://github.com/kpcpark/dn-odd-lp)
+- **Concept DOI (all versions):** [`10.5281/zenodo.24724320`](https://doi.org/10.5281/zenodo.24724320)
 - **Version DOI (`v1.0.0`):** [`10.5281/zenodo.24724321`](https://doi.org/10.5281/zenodo.24724321)
 
 ---
@@ -100,6 +101,7 @@ In the interest of complete scholarly transparency regarding attribution: explor
 ## 5. Citation
 
 - **Repository:** `https://github.com/kpcpark/dn-odd-lp`
+- **Concept DOI (all versions):** `https://doi.org/10.5281/zenodo.24724320`
 - **Version DOI (`v1.0.0`):** `https://doi.org/10.5281/zenodo.24724321`
 - **Primary Open-Problem Source:** Kai-Uwe Schmidt and Charlene Weiß, *The linear programming optimum for packings in classical association schemes* (`arXiv:2508.12806v2`, March 27, 2026), Section 3 Conjecture; anchored in *Combinatorial Theory* 3(1) (2023), `10.5070/C63160424` (`arXiv:2203.06709v2` Corollary 3.4(d)).
 

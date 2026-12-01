@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, symbolic/rational verifier, or manuscript, please cite it using these metadata."
+type: software
+title: "Exact Delsarte Linear Programming Optimum for Odd-Rank, Odd-Distance Dual Polar Schemes D_n(q) and Odd-Parity Erdos-Ko-Rado Bounds"
+version: "1.0.0"
+date-released: "2026-12-02"
+doi: "10.5281/zenodo.24724321"
+authors:
+  - family-names: "Lee"
+    given-names: "Yoon-Jong"
+    affiliation: "Independent Researcher"
+    email: "kpclee22@gmail.com"
+license: MIT
+repository-code: "https://github.com/kpcpark/dn-odd-lp"
+url: "https://github.com/kpcpark/dn-odd-lp"
+keywords:
+  - association schemes
+  - dual polar spaces
+  - Delsarte linear programming bound
+  - Erdos-Ko-Rado
+  - q-analogs
+  - algebraic combinatorics
+  - Lean 4
+  - Mathlib4
+references:
+  - type: article
+    title: "The linear programming optimum for packings in classical association schemes"
+    authors:
+      - family-names: "Schmidt"
+        given-names: "Kai-Uwe"
+      - family-names: "Weiß"
+        given-names: "Charlene"
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2508.12806v2"
+    url: "https://arxiv.org/abs/2508.12806"
+  - type: article
+    title: "The Delsarte bound for packings in classical association schemes"
+    authors:
+      - family-names: "Schmidt"
+        given-names: "Kai-Uwe"
+      - family-names: "Weiß"
+        given-names: "Charlene"
+    journal: "Combinatorial Theory"
+    volume: 3
+    issue: 1
+    year: 2023
+    doi: "10.5070/C63160424"
+    url: "https://arxiv.org/abs/2203.06709"

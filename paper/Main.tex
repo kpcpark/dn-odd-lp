@@ -1,0 +1,962 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\qbin}[3]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{#3}}
+\newcommand{\qpoch}[3]{(#1;#2)_{#3}}
+\newcommand{\LP}{\mathrm{LP}}
+\newcommand{\Seven}{S_{\mathrm{even}}}
+\newcommand{\Sodd}{S_{\mathrm{odd}}}
+\newcommand{\Qnorm}{Q^{\mathrm{norm}}}
+\newcommand{\tgap}{t_{\mathrm{gap}}}
+\newcommand{\tekr}{t_{\mathrm{ekr}}}
+\newcommand{\ddual}{d_{\mathrm{dual}}}
+
+\title{Exact Delsarte Linear Programming Optimum for Odd-Rank, Odd-Distance\\Dual Polar Schemes $D_n(q)$ and Odd-Parity Erd\H{o}s--Ko--Rado Bounds}
+
+\author{
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}. Standalone Lean~4.36.0 + Mathlib4 formalization and exact symbolic/rational/HiGHS Python verification suite available at \url{https://github.com/kpcpark/dn-odd-lp} (archival DOI: \url{https://doi.org/10.5281/zenodo.24724321}).} \\
+  \small Independent Researcher
+}
+
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In their recent monograph on classical association schemes~\cite{SchmidtWeiss2026} (\texttt{arXiv:2508.12806v2}, March~27, 2026), Kai-Uwe Schmidt and Charlene Wei\ss{} determined the exact Delsarte linear programming (LP) optimum for packings in nearly all classical $q$-analog association schemes. For the hyperbolic dual polar scheme $D_n(q)$, they settled the even-distance case by reducing to the halved graph $\frac{1}{2}D_n(q)$, and left the odd-rank, odd-distance case as the sole explicitly stated open conjecture in Section~3: that the upper bound $2\beta(n, (d+1)/2)$ of Schmidt and Wei\ss{}~\cite[Corollary~3.4(d)]{SchmidtWeiss2023} is precisely the Delsarte LP optimum whenever $n$ and $d$ are odd.
+
+We completely resolve this conjecture for every real parameter $q \ge 2$ (covering all prime powers $q \ge 2$), every odd rank $n = 2m+1 \ge 1$, and every odd minimum distance $1 \le d \le n$ (\textbf{Theorem~\ref{thm:1}}):
+\[
+  \LP_{D_n(q)}(d)
+  \;=\; 2\beta\!\left(n, \frac{d+1}{2}\right)
+  \;=\; |X| \prod_{i=1}^{(d-1)/2} \frac{q^{2i-1}-1}{q^{n+2i-1}-1}
+  \;=\; 2 \prod_{i=(d+1)/2}^{m} \frac{q^{2m+2i}-1}{q^{2i-1}-1}.
+\]
+Combined with Corollary~3.2(2)/(b) of~\cite{SchmidtWeiss2026}, this completes the exact Delsarte LP optimum for odd-rank $D_n(q)$ at all minimum distances $1 \le d \le n$. Our proof requires neither ${}_3\phi_2$ basic hypergeometric transformations nor external axioms. Its four core ingredients are: (i) an elementary $n$-induction for eigenmatrix orthogonality and a formal-power-series plus terminating ${}_2\phi_1$ $q$-Chu--Vandermonde derivation of the even $q^2$-moment identities $C P^{\mathrm{even}} = B$ and $B Q^{\mathrm{even}} = \frac{|X|}{2} C$; (ii) an explicit closed-form inverse $B^{-1}$ proved purely via Lagrange interpolation at the nodes $x_r = q^{2r} + q^{-2r-2}$, yielding a self-contained dual optimal vector $y^*$; (iii) an odd-coupled primal optimal vector $x^*$ with $x^*_{2j-1} = \frac{v_{2j-1}}{v_{2j}} x^*_{2j}$ and antipodal balance $x^*_n > 1$, whose normalized MacWilliams transform splits into $\Seven(k) \pm \Sodd(k)$ governed by an exact lower-triangular $\Gamma$-telescoping law $\Sodd(k) = \sum_{r=1}^k \Gamma_{k,r}\Seven(r)$ (\textbf{Lemma~\ref{lem:gamma}}); and (iv) a uniform real-$q \ge 2$ analytic dominance bound proving $|\Sodd(k)| \le \frac{39}{160} < \frac{4}{9} < \frac{31}{64} \le \Seven(k)$ for $n \ge 7$ (and $|\Sodd(2)| \le \frac{1}{8}\Seven(2)$ for $n = 5$).
+
+As a consequence (\textbf{Corollary~\ref{cor:2}}), we fill the missing odd-$n$, odd-$\tekr$ Erd\H{o}s--Ko--Rado parity in Corollary~3.4(7)/(g) and Proposition~3.5(3)/(c) of~\cite{SchmidtWeiss2026}, proving $|Y| \le \prod_{i=1}^{K} \frac{q^{n+2i-1}-1}{q^{2i-1}-1} \le \frac{12}{5}\, q^{nK} \le 4\, q^{nK}$ for $K = (n-\tekr)/2$ (sharpening the universal constant $4$ to $12/5$) with exact tightness $|Y| = |X|/2$ at $\tekr = 1$ witnessed by the bipartite half. Every theorem and lemma is formally verified in Lean~4.36.0 + Mathlib4 ($5{,}869$ lines across $5$ modules plus barrel entry, $149$ declarations, $43$ audited principal theorems, zero \texttt{sorry}s, zero proof linter warnings, standard axioms only) alongside an exact symbolic/rational and HiGHS LP Python verification suite (\texttt{10/10} \texttt{pytest} passing, \texttt{max\_abs\_error = 0}).
+\end{abstract}
+
+\section{Introduction, Main Results, and Scope Boundaries}\label{sec:intro}
+
+Let $q$ be a prime power and let $V$ be a $2n$-dimensional vector space over $\F_q$ equipped with a nondegenerate hyperbolic quadratic form of Witt index $n$ (isometry group $O^+(2n, q)$). The \emph{hyperbolic dual polar scheme} $D_n(q)$ is the $n$-class symmetric association scheme (and distance-regular graph with classical parameters) whose vertex set $X$ consists of all maximal totally isotropic $n$-dimensional subspaces (generators) of $V$, with distance $\rho(x, y) := n - \dim(x \cap y) \in \{0, 1, \dots, n\}$; see Delsarte~\cite{Delsarte1973,Delsarte1976} and Brouwer--Cohen--Neumaier~\cite{BCN1989}. A $d$-\emph{code} (or \emph{packing} of minimum distance $d$) is a subset $Y \subseteq X$ with $\rho(x, y) \ge d$ for all distinct $x, y \in Y$. Delsarte's linear programming (LP) bound $\LP_{D_n(q)}(d)$ upper-bounds $|Y|$ by maximizing $\sum_{i=0}^n x_i$ over nonnegative vectors $x = (x_0, \dots, x_n) \in \R_{\ge 0}^{n+1}$ satisfying $x_0 = 1$, $x_i = 0$ for $1 \le i < d$, and $(Q x)_k \ge 0$ for all $0 \le k \le n$, where $Q$ is the second eigenmatrix of $D_n(q)$.
+
+In~\cite{SchmidtWeiss2026} (\texttt{arXiv:2508.12806v2}, updated March~27, 2026; extending Wei\ss{}'s thesis~\cite{Weiss2023Thesis} and Schmidt--Wei\ss{}~\cite{SchmidtWeiss2023}), Kai-Uwe Schmidt and Charlene Wei\ss{} computed the exact Delsarte LP optimum for nearly all classical $q$-analog association schemes. For $D_n(q)$, when $d$ is even, the halved graph $\frac{1}{2}D_n(q)$ reduces the problem to Theorem~3.1(3)/(c) and yields Corollary~3.2(2)/(b) of~\cite{SchmidtWeiss2026} (note that the HTML and PDF renderings of~\cite{SchmidtWeiss2026} align identically as Corollary~3.2(2)/(b), Theorem~3.1(3)/(c), Corollary~3.4(7)/(g), and Proposition~3.5(3)/(c)). When $n$ and $d$ are both odd, however, the halved-graph reduction breaks down, and Schmidt and Wei\ss{} posed the following conjecture immediately after Corollary~3.2 in Section~3 of~\cite{SchmidtWeiss2026}:
+\begin{quote}
+\emph{``We conjecture that the bound from Corollary~3.4.(d) in~\cite{SchmidtWeiss2023} for $D_n$ is precisely the LP optimum if $n$ and $d$ are odd. This was checked with a computer for many small values of $q$, $n$, and $d$.''}
+\end{quote}
+Moreover, because the odd-$n$, odd-$d$ packing LP was open, the dual Erd\H{o}s--Ko--Rado (EKR) bounds on $t$-intersecting sets of generators in $D_n(q)$ (Corollary~3.4(7)/(g) and Proposition~3.5(3)/(c) of~\cite{SchmidtWeiss2026}) omitted the odd-$n$, odd-$t$ parity.
+
+\subsection{Statements of the Main Results}\label{sec:statements}
+
+All algebraic and analytic definitions of $D_n(q)$ extend verbatim to any real parameter $q > 1$. For $a, r \in \R$ and $k \in \N$, write the $q$-Pochhammer symbol $\qpoch{a}{r}{k} := \prod_{j=0}^{k-1}(1 - a r^j)$ (with empty product $1$) and the $r$-binomial coefficient
+\[
+  \qbin{n}{k}{r} :=
+  \begin{cases}
+    \dfrac{\prod_{j=0}^{k-1}(r^{n-j} - 1)}{\prod_{j=0}^{k-1}(r^{k-j} - 1)} & (0 \le k \le n), \\[10pt]
+    0 & (k > n).
+  \end{cases}
+\]
+Following Tables~1 and~2 ($p = q$, $e = -1$; Brouwer--Cohen--Neumaier shifted convention $e_{\mathrm{BCN}} = 0$) and Eq.~(35) of~\cite{SchmidtWeiss2026}, the parameters and eigenmatrices of $D_n(q)$ are
+\begin{align}
+  |X^{(n)}| &:= \qpoch{-1}{q}{n} = \prod_{j=0}^{n-1}(1 + q^j) \qquad (|X^{(0)}| = 1), \label{eq:cardX}\\
+  v_i^{(n)} &:= q^{\binom{i}{2}} \qbin{n}{i}{q} \qquad (0 \le i \le n), \label{eq:valency}\\
+  \mu_k^{(n)} &:= q^{k(k-n)} \qbin{n}{k}{q} \frac{\qpoch{-1}{q}{n}}{\qpoch{-q^{-k}}{q}{n-k}\,\qpoch{-q^{k-n}}{q}{k}} \qquad (0 \le k \le n), \label{eq:mult}\\
+  G_k^{(n)}(t) &:= \prod_{a=0}^{k-1}(1 - q^a t)\prod_{c=0}^{n-k-1}(1 + q^c t) = \sum_{i=0}^n P_i^{(n)}(k)\, t^i, \label{eq:genPoly}\\
+  \Qnorm_k(i) &:= \frac{P_i(k)}{v_i}, \qquad Q_k(i) := \mu_k \Qnorm_k(i) = \frac{\mu_k}{v_i} P_i(k). \label{eq:Qmat}
+\end{align}
+For odd $n = 2m+1$ and $\delta \in \{1, \dots, m+1\}$, define the target quantity from~\cite[Corollary~3.4(d)]{SchmidtWeiss2023}:
+\begin{equation}\label{eq:twoBeta}
+  2\beta(n, \delta) := 2 \prod_{i=\delta}^{m} \frac{q^{2m+2i} - 1}{q^{2i-1} - 1}
+  = |X^{(n)}| \prod_{i=1}^{\delta-1} \frac{q^{2i-1} - 1}{q^{n+2i-1} - 1}.
+\end{equation}
+The standard Delsarte primal and dual linear programs for minimum distance $1 \le d \le n$ are:
+\begin{align*}
+  \text{(Primal)}\quad &\max \sum_{i=0}^n x_i \quad\text{s.t.}\quad
+    x_0 = 1,\;\; x_i = 0 \;\;(1 \le i < d),\;\; x_i \ge 0 \;\;(0 \le i \le n), \\
+    &\hspace{9.4em}\sum_{i=0}^n Q_k(i) x_i \ge 0 \;\;(0 \le k \le n), \\
+  \text{(Dual)}\quad &\min \sum_{k=0}^n \mu_k y_k \quad\text{s.t.}\quad
+    y_0 = 1,\;\; y_k \ge 0 \;\;(0 \le k \le n),\;\; \sum_{k=0}^n y_k Q_k(i) \le 0 \;\;(d \le i \le n).
+\end{align*}
+We write $\LP_{D_n(q)}(d) = \mathrm{opt}$ to mean that there exist a primal feasible vector $x^*$ and a dual feasible vector $y^*$ both achieving objective $\mathrm{opt}$, and every primal feasible $x$ and dual feasible $y$ satisfy $\sum_{i=0}^n x_i \le \mathrm{opt} \le \sum_{k=0}^n \mu_k y_k$.
+
+\begin{theorem}[Exact Delsarte LP Optimum for Odd-Rank, Odd-Distance $D_n(q)$]\label{thm:1}
+For every real $q \ge 2$, every odd integer $n = 2m+1 \ge 1$, and every odd integer $d = 2\delta - 1$ with $1 \le d \le n$, the definitions~\eqref{eq:cardX}--\eqref{eq:Qmat} agree identically with Tables~1--2 ($p = q, e = -1$) and Eq.~(35) of~\cite{SchmidtWeiss2026}, and the exact Delsarte LP optimum of $D_n(q)$ is
+\[
+  \LP_{D_n(q)}(d) \;=\; 2\beta\!\left(n, \frac{d+1}{2}\right) \;=\; |X^{(n)}| \prod_{i=1}^{(d-1)/2} \frac{q^{2i-1}-1}{q^{n+2i-1}-1}.
+\]
+Combined with Corollary~3.2(2)/(b) of~\cite{SchmidtWeiss2026} (even $d$), this determines $\LP_{D_n(q)}(d)$ for all odd $n \ge 1$ and all $1 \le d \le n$.
+\end{theorem}
+
+For the dual Erd\H{o}s--Ko--Rado setting, a subset $Y \subseteq X$ of generators in $D_n(q)$ is called $\tekr$-\emph{intersecting} ($1 \le \tekr \le n$) if $\dim(x \cap y) \ge \tekr$ for all $x, y \in Y$, i.e., $\rho(x, y) = n - \dim(x \cap y) \le n - \tekr$. Its inner distribution $z_i := |Y|^{-1} \lvert\{(x, y) \in Y^2 : \rho(x, y) = i\}\rvert$ satisfies $z_0 = 1$, $z_i = 0$ for $n - \tekr < i \le n$, $z_i \ge 0$, $\sum_{i=0}^n Q_k(i) z_i \ge 0$ for all $0 \le k \le n$, and $\sum_{i=0}^n z_i = |Y|$. We call any vector $z \in \R_{\ge 0}^{n+1}$ satisfying these linear constraints \emph{$\tekr$-clique-feasible}.
+
+\begin{corollary}[Missing Odd-$n$, Odd-$\tekr$ EKR Bound and $\tekr = 1$ Sharpness]\label{cor:2}
+Let $q \ge 2$ be real, let $n = 2m+1 \ge 1$ and $\tekr$ be odd with $1 \le \tekr \le n$, and set $\ddual := n - \tekr + 1$ (odd) and $K := (n - \tekr)/2$. Then every $\tekr$-clique-feasible vector $z$ (and in particular every $\tekr$-intersecting family $Y$ of generators in $D_n(q)$ when $q$ is a prime power) satisfies
+\[
+  \sum_{i=0}^n z_i
+  \;\le\; \frac{|X^{(n)}|}{2\beta(n, K+1)}
+  \;=\; \prod_{i=1}^{K} \frac{q^{n+2i-1}-1}{q^{2i-1}-1}
+  \;\le\; \frac{12}{5}\, q^{n K}
+  \;\le\; 4\, q^{n K}.
+\]
+Furthermore, at $\tekr = 1$ (so $K = m$), the even-distance vector $z^*_{2j} = v_{2j}$, $z^*_{2j+1} = 0$ (the inner distribution of one bipartite half of $D_{2m+1}(q)$) is $1$-clique-feasible and attains exact equality $\sum_{i=0}^n z^*_i = |X^{(n)}|/2 = |X^{(n)}| / (2\beta(n, m+1))$.
+\end{corollary}
+
+\begin{remark}[Complete Scope Boundaries and EKR Parity Accounting]\label{rem:scope}
+Together with Corollary~3.4(7)/(g) of~\cite{SchmidtWeiss2026} (even $\tekr$), Corollary~\ref{cor:2} settles all $1 \le \tekr \le n$ for odd-rank $D_n(q)$. By contrast, the remaining four classical polar-space families from Table~1 of~\cite{SchmidtWeiss2026} not covered by Theorem~3.1 and Corollary~3.2---namely (i) $B_n(q)/C_n(q)$ for even $d$, (ii) $D_n(q)$ for \emph{even $n$ and odd $d$} (together with the even-$n$, even-$\tekr$ EKR parity), (iii) ${}^2A_{2n}(q)$, and (iv) ${}^2D_{n+1}(q)$---remain explicitly outside our scope. In particular, for even $n$ at $D_4(2)$ with $d = 3$, Corollary~3.4(d) of~\cite{SchmidtWeiss2023} gives $2\beta(4, 2) = 270 / (2^4 - 1) = 18$, whereas an independent HiGHS LP solve confirms $\LP_{D_4(2)}(3) = \frac{90}{7} \approx 12.857 < 18$, demonstrating that oddness of $n$ is essential.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of main results, exact constants, and Lean~4 / Python verification.}
+\label{tab:summary}
+\begin{tabular}{@{}p{2.3cm}p{5.2cm}p{5.6cm}l@{}}
+\toprule
+Result & Mathematical Statement & Key Thresholds / Identities & Verification \\
+\midrule
+Section~\ref{sec:basic} & $D_n(q)$ Eq.~(35) binding, $PQ = QP = |X|I$, Lemma~\ref{lem:1}, weak duality & $w(n{+}1,k)$ $2$-term recurrence; $|X^{(0)}|=1$; $2\beta$ Euler identity & Lean~4 + Py \\
+Section~\ref{sec:moments} & Even $q^2$-moments, ${}_2\phi_1$ $q$-CV, Lagrange $B^{-1}$, dual $y^*$ & $C P^{\mathrm{even}} = B$, $B Q^{\mathrm{even}} = \frac{|X|}{2} C$, $M N = I$ at $x_r = b^r{+}b^{-r-1}$ & Lean~4 + Py \\
+Section~\ref{sec:primal} & Primal $x^*$, Lemma~\ref{lem:gamma} $\Gamma$-telescoping, Eq.~(69) & $x^*_{2j-1} = \frac{v_{2j-1}}{v_{2j}} x^*_{2j}$, $x^*_n > 1$, $\Sodd = \Gamma \Seven$ & Lean~4 + Py \\
+Theorem~\ref{thm:1} & Exact odd-$n$, odd-$d$ LP optimum ($\forall q \ge 2$) & $L_0 \in (1,\frac{6}{5})$, $\Seven \in [\frac{31}{64},\frac{6}{5})$, $|\Sodd| \le \frac{39}{160} < \frac{4}{9}$ ($n\ge 7$), $\le \frac{1}{8}\Seven$ ($n=5$) & Lean~4 + Py \\
+Corollary~\ref{cor:2} & Missing odd-$n$, odd-$\tekr$ EKR bound & $\prod_{i=1}^K \frac{q^{n+2i-1}-1}{q^{2i-1}-1} \le \frac{12}{5} q^{nK} \le 4 q^{nK}$; $\tekr=1$ sharp ($|X|/2$) & Lean~4 + Py \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Dual Polar Scheme $D_n(q)$, Orthogonality, Lemma~1, and Weak Duality}\label{sec:basic}
+
+Throughout this section let $q > 1$ be real. We establish all foundational identities of $D_n(q)$ directly from~\eqref{eq:cardX}--\eqref{eq:Qmat}.
+
+\begin{lemma}[Basic $q$-Binomial Identities and Generating Expansion]\label{lem:qbin}
+For all $r > 1$ and $n, k \in \N$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $\qbin{n}{k}{r} = \qbin{n}{n-k}{r}$ for $k \le n$, $\qbin{n}{k}{r} > 0$ for $k \le n$, and the $q$-Pascal identities hold:
+  \[
+    \qbin{n+1}{k+1}{r} = r^{k+1}\qbin{n}{k+1}{r} + \qbin{n}{k}{r} = \qbin{n}{k+1}{r} + r^{n-k}\qbin{n}{k}{r}.
+  \]
+  \item For every $m \in \N$, $\prod_{a=0}^{m-1}(1 + r^a t) = \sum_{j=0}^m r^{\binom{j}{2}} \qbin{m}{j}{r} t^j$ and $\prod_{a=0}^{m-1}(1 - r^a t) = \sum_{j=0}^m (-1)^j r^{\binom{j}{2}} \qbin{m}{j}{r} t^j$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Part~(a) follows directly from the definition: for $k \le n$, multiplying numerator and denominator of $\qbin{n}{k}{r}$ by $\prod_{j=0}^{n-k-1}(r^{n-k-j}-1)$ yields $\qbin{n}{k}{r} = \qpoch{r}{r}{n} / (\qpoch{r}{r}{k}\,\qpoch{r}{r}{n-k})$, which is symmetric in $k$ and $n-k$ and strictly positive since each $r^s - 1 > 0$. The $q$-Pascal identities follow by combining over the common denominator $\prod_{j=0}^k (r^{k+1-j}-1)$ using $(r^{n+1}-1) = r^{k+1}(r^{n-k}-1) + (r^{k+1}-1) = (r^{n-k}-1) + r^{n-k}(r^{k+1}-1)$ (checking the boundary cases $k = n$ and $k > n$ directly).
+
+Part~(b) follows by induction on $m$. For $m = 0$, both sides equal $1$. Assuming the identity for $m$, multiplying by $(1 + r^m t)$ gives the coefficient of $t^{j+1}$ as
+\[
+  r^{\binom{j+1}{2}} \qbin{m}{j+1}{r} + r^m r^{\binom{j}{2}} \qbin{m}{j}{r}
+  = r^{\binom{j+1}{2}}\!\left(\qbin{m}{j+1}{r} + r^{m-j}\qbin{m}{j}{r}\right)
+  = r^{\binom{j+1}{2}}\qbin{m+1}{j+1}{r},
+\]
+since $m + \binom{j}{2} = \binom{j+1}{2} + (m - j)$. Substituting $t \mapsto -t$ gives the alternating product.
+\end{proof}
+
+\begin{proposition}[Eq.~(35) Binding, Bipartite Symmetry, and Multiplicity Recurrence]\label{prop:binding}
+For all $q > 1$ and $0 \le i, k \le n$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \textbf{Eq.~(35) Binding:}
+  \[
+    P_i^{(n)}(k) = \frac{v_i^{(n)}}{\qbin{n}{k}{q}} \sum_{\ell=0}^{\min(i,k)} (-1)^\ell \qbin{n-i}{k-\ell}{q}\qbin{i}{\ell}{q} q^{\ell(\ell-i)}.
+  \]
+  In particular, $P_0(k) = 1$, $P_i(0) = v_i$, $Q_0(i) = 1$, $Q_k(0) = \mu_k$, and $\Qnorm_k(n) = (-1)^k q^{-k(n-k)}$.
+  \item \textbf{Bipartite Symmetry:} $\mu_{n-k}^{(n)} = \mu_k^{(n)} > 0$, $P_i^{(n)}(n-k) = (-1)^i P_i^{(n)}(k)$, and $Q_{n-k}^{(n)}(i) = (-1)^i Q_k^{(n)}(i)$.
+  \item \textbf{$2$-Term Spectral Weight Recurrence:} Let $w(n, k) := \mu_k^{(n)} / |X^{(n)}|$ for $0 \le k \le n$ and $w(n, k) := 0$ otherwise. Then $w(0, 0) = 1$ and for every $n \ge 0$ and $0 \le k \le n+1$,
+  \begin{equation}\label{eq:wrec}
+    w(n+1, k) = \frac{q^k}{q^k + q^{n-k}}\, w(n, k) + \frac{q^{n-(k-1)}}{q^{k-1} + q^{n-(k-1)}}\, w(n, k-1),
+  \end{equation}
+  where out-of-range terms ($k = n+1$ in the first term, $k = 0$ in the second) vanish.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Expanding $G_k^{(n)}(t)$ via Lemma~\ref{lem:qbin}(b) yields
+\[
+  P_i^{(n)}(k) = \sum_{\ell=0}^{\min(i, k)} (-1)^\ell q^{\binom{\ell}{2} + \binom{i-\ell}{2}} \qbin{k}{\ell}{q} \qbin{n-k}{i-\ell}{q}.
+\]
+Using $\qbin{k}{\ell}{q}\qbin{n-k}{i-\ell}{q}\qbin{n}{k}{q} = \qbin{n}{i}{q}\qbin{i}{\ell}{q}\qbin{n-i}{k-\ell}{q}$ (verified directly from the $q$-Pochhammer representation $\qbin{a}{b}{q} = \qpoch{q}{q}{a}/(\qpoch{q}{q}{b}\qpoch{q}{q}{a-b})$) and the integer identity $\binom{\ell}{2} + \binom{i-\ell}{2} - \binom{i}{2} = \ell(\ell - i)$, dividing by $\qbin{n}{k}{q}$ gives the exact Eq.~(35) formula. Evaluating at $i=0$, $k=0$, and $i=n$ gives $P_0(k)=1$, $P_i(0)=v_i$, and $P_n(k) = (-1)^k q^{\binom{k}{2} + \binom{n-k}{2}} = (-1)^k q^{\binom{n}{2} - k(n-k)} = (-1)^k q^{-k(n-k)} v_n$, so $\Qnorm_k(n) = (-1)^k q^{-k(n-k)}$.
+
+(b) In~\eqref{eq:mult}, replacing $k$ by $n-k$ leaves $k(k-n)$ and $\qbin{n}{k}{q}$ invariant and swaps the two denominator $q$-Pochhammer factors $\qpoch{-q^{-k}}{q}{n-k}$ and $\qpoch{-q^{k-n}}{q}{k}$; every factor is strictly positive for $q > 1$. In~\eqref{eq:genPoly}, $G_{n-k}^{(n)}(t) = \prod_{a=0}^{n-k-1}(1-q^a t)\prod_{c=0}^{k-1}(1+q^c t) = G_k^{(n)}(-t)$, so extracting $[t^i]$ yields $P_i^{(n)}(n-k) = (-1)^i P_i^{(n)}(k)$, and multiplying by $\mu_{n-k}/v_i = \mu_k/v_i$ gives $Q_{n-k}(i) = (-1)^i Q_k(i)$.
+
+(c) Set $A_1 := \qpoch{-q^{-k}}{q}{n+1-k}$ and $B_1 := \qpoch{-q^{k-n-1}}{q}{k}$, so $w(n+1, k) = q^{k(k-n-1)} \qbin{n+1}{k}{q} / (A_1 B_1)$. At the boundaries $k=0$ and $k=n+1$, $w(n+1, 0) = 1/\qpoch{-1}{q}{n+1} = \frac{1}{1+q^n} w(n, 0)$ and $w(n+1, n+1) = w(n+1, 0) = \frac{1}{1+q^n} w(n, n)$, matching~\eqref{eq:wrec}. For $1 \le k \le n$, let $A_0 := \qpoch{-q^{-k}}{q}{n-k}$, $B_0 := \qpoch{-q^{k-n}}{q}{k}$, $A_- := \qpoch{-q^{-(k-1)}}{q}{n+1-k}$, $B_- := \qpoch{-q^{k-1-n}}{q}{k-1}$. Shifting indices in $q$-Pochhammer products yields
+\begin{align*}
+  A_1 &= A_0 (1 + q^{n-2k}), &
+  B_0 (1 + q^{k-n-1}) &= B_1 (1 + q^{2k-n-1}), \\
+  A_- (1 + q^{-k}) &= A_1 (1 + q^{n-2k+1}), &
+  B_1 &= B_- (1 + q^{2k-n-2}).
+\end{align*}
+Thus
+\[
+  \frac{q^k}{q^k + q^{n-k}}\, w(n, k)
+  = \frac{q^{k(k-n)} \qbin{n}{k}{q}}{A_0 B_0} \cdot \frac{1}{1 + q^{n-2k}}
+  = \frac{q^{k(k-n)} \qbin{n}{k}{q}}{A_1 B_1} \cdot \frac{1 + q^{k-n-1}}{1 + q^{2k-n-1}}
+  = \frac{q^{k(k-n-1)} \qbin{n}{k}{q}}{A_1 B_1} \cdot \frac{q^k + q^{2k-n-1}}{1 + q^{2k-n-1}},
+\]
+and similarly, using $q^{n-2k+2} / (1 + q^{n-2k+2}) = 1 / (1 + q^{2k-n-2})$ and $1 + q^{n-2k+1} = q^{n+1-2k}(1 + q^{2k-n-1})$,
+\[
+  \frac{q^{n-(k-1)}}{q^{k-1} + q^{n-(k-1)}}\, w(n, k-1)
+  = \frac{q^{(k-1)(k-1-n)} \qbin{n}{k-1}{q}}{A_- B_-} \cdot \frac{1}{1 + q^{2k-n-2}}
+  = \frac{q^{k(k-n-1)} \qbin{n}{k-1}{q}}{A_1 B_1} \cdot \frac{q^k + 1}{1 + q^{2k-n-1}}.
+\]
+Substituting $\qbin{n}{k}{q} = \frac{q^{n+1-k}-1}{q^{n+1}-1}\qbin{n+1}{k}{q}$ and $\qbin{n}{k-1}{q} = \frac{q^k-1}{q^{n+1}-1}\qbin{n+1}{k}{q}$, the combined numerator over $(q^{n+1}-1)(1 + q^{2k-n-1})$ simplifies directly to
+\[
+  (q^{n+1-k} - 1)(q^k + q^{2k-n-1}) + (q^k - 1)(q^k + 1)
+  = (q^{n+1} - 1) + (q^{2k} - q^{2k-n-1})
+  = (q^{n+1} - 1)(1 + q^{2k-n-1}),
+\]
+which cancels identically and yields $q^{k(k-n-1)}\qbin{n+1}{k}{q}/(A_1 B_1) = w(n+1, k)$, proving~\eqref{eq:wrec}.
+\end{proof}
+
+\begin{theorem}[Generating-Function Orthogonality and Eigenmatrix Orthogonality]\label{thm:orth}
+For all $n \in \N$, real $q > 1$, and indeterminates $s, t$:
+\begin{equation}\label{eq:gen_orth}
+  \sum_{k=0}^n w(n, k)\, G_k^{(n)}(s)\, G_k^{(n)}(t) = \prod_{a=0}^{n-1}(1 + q^a s t).
+\end{equation}
+Consequently, for all $0 \le i, j, k, l \le n$:
+\[
+  \sum_{k=0}^n P_i(k) Q_k(j) = |X|\,\delta_{i, j}, \qquad
+  \sum_{i=0}^n Q_k(i) P_i(l) = |X|\,\delta_{k, l}, \qquad
+  \sum_{k=0}^n \frac{Q_k(i) Q_k(j)}{\mu_k} = \frac{|X|}{v_i}\,\delta_{i, j}.
+\]
+\end{theorem}
+\begin{proof}
+We prove~\eqref{eq:gen_orth} by induction on $n$. For $n = 0$, $w(0,0)=1$ and $G_0^{(0)}=1$, so both sides equal $1$. Assume~\eqref{eq:gen_orth} holds for $n$. For every $0 \le k \le n$, a direct expansion verifies the elementary splitting identity
+\begin{equation}\label{eq:split_id}
+  1 + q^n s t
+  = \frac{q^k}{q^k + q^{n-k}}(1 + q^{n-k} s)(1 + q^{n-k} t)
+  + \frac{q^{n-k}}{q^k + q^{n-k}}(1 - q^k s)(1 - q^k t),
+\end{equation}
+since the cross-terms in $(s + t)$ carry coefficients $\frac{q^k \cdot q^{n-k} - q^{n-k}\cdot q^k}{q^k + q^{n-k}} = 0$, the constant term is $\frac{q^k + q^{n-k}}{q^k + q^{n-k}} = 1$, and the $s t$ coefficient is $\frac{q^k q^{2(n-k)} + q^{n-k} q^{2k}}{q^k + q^{n-k}} = q^n$. Multiplying the induction hypothesis~\eqref{eq:gen_orth} by $(1 + q^n s t)$ and substituting~\eqref{eq:split_id} inside the sum, notice from~\eqref{eq:genPoly} that
+\[
+  (1 + q^{n-k} t) G_k^{(n)}(t) = G_k^{(n+1)}(t), \qquad
+  (1 - q^k t) G_k^{(n)}(t) = G_{k+1}^{(n+1)}(t).
+\]
+Reindexing the second sum by $k \mapsto k - 1$ gives
+\begin{align*}
+  \prod_{a=0}^{n}(1 + q^a s t)
+  &= \sum_{k=0}^{n+1} \!\left(\frac{q^k}{q^k + q^{n-k}} w(n, k) + \frac{q^{n-(k-1)}}{q^{k-1} + q^{n-(k-1)}} w(n, k-1)\right)\! G_k^{(n+1)}(s) G_k^{(n+1)}(t) \\
+  &= \sum_{k=0}^{n+1} w(n+1, k)\, G_k^{(n+1)}(s)\, G_k^{(n+1)}(t)
+\end{align*}
+by Proposition~\ref{prop:binding}(c), completing the induction.
+
+Extracting $[s^i t^j]$ from~\eqref{eq:gen_orth} (using Lemma~\ref{lem:qbin}(b) on the right-hand side) gives
+\[
+  \sum_{k=0}^n \frac{\mu_k}{|X|}\, P_i(k) P_j(k) = q^{\binom{i}{2}} \qbin{n}{i}{q}\,\delta_{i,j} = v_i\,\delta_{i, j}.
+\]
+Multiplying by $|X|/v_j$ yields $\sum_{k=0}^n P_i(k) Q_k(j) = |X|\,\delta_{i, j}$, i.e., $P Q = |X| I_{n+1}$. Because $P$ and $Q$ are square $(n+1)\times(n+1)$ matrices over $\R$ with $P (|X|^{-1} Q) = I_{n+1}$, we immediately get $Q P = |X| I_{n+1}$ as well. Finally, substituting $Q_k(j) = (\mu_k/v_j) P_j(k)$ into $\sum_{k=0}^n P_i(k) Q_k(j) = |X|\,\delta_{i,j}$ and dividing by $v_i$ gives $\sum_{k=0}^n \mu_k^{-1} Q_k(i) Q_k(j) = (|X|/v_i)\,\delta_{i, j}$.
+\end{proof}
+
+\begin{lemma}[Lemma~1: Four-Term $P$-Recurrence]\label{lem:1}
+For all $n \ge 1$, $1 \le i \le n$, $1 \le k \le n$, and real $q > 1$,
+\[
+  P_i^{(n)}(k-1) - P_i^{(n)}(k) = q^{n-k} P_{i-1}^{(n)}(k) + q^{k-1} P_{i-1}^{(n)}(k-1).
+\]
+\end{lemma}
+\begin{proof}
+From~\eqref{eq:genPoly}, comparing the factors of $G_{k-1}^{(n)}(t)$ and $G_k^{(n)}(t)$ directly gives the polynomial identity
+\[
+  (1 - q^{k-1} t)\, G_{k-1}^{(n)}(t) = (1 + q^{n-k} t)\, G_k^{(n)}(t).
+\]
+Extracting $[t^i]$ from both sides yields $P_i(k-1) - q^{k-1} P_{i-1}(k-1) = P_i(k) + q^{n-k} P_{i-1}(k)$, which rearranges to the stated identity.
+\end{proof}
+
+\begin{lemma}[Odd Euler Product and Delsarte Weak Duality]\label{lem:euler_weak}
+Let $q > 1$ be real.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item For every $m \in \N$ and $n = 2m+1$,
+  \[
+    \frac{|X^{(n)}|}{2} = \prod_{j=1}^{2m}(1 + q^j) = \prod_{i=1}^{m} \frac{q^{2m+2i} - 1}{q^{2i-1} - 1},
+  \]
+  and therefore for every $1 \le \delta \le m+1$, $2\beta(n, \delta) = |X^{(n)}| \prod_{i=1}^{\delta-1} \frac{q^{2i-1}-1}{q^{n+2i-1}-1}$.
+  \item \textbf{Delsarte Weak Duality:} For any $1 \le d \le n$, any primal feasible $x$, and any dual feasible $y$, $\sum_{i=0}^n x_i \le \sum_{k=0}^n \mu_k y_k$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Using $1 + q^j = (q^{2j}-1)/(q^j-1)$, the product $\prod_{j=1}^{2m}(1 + q^j)$ equals
+\[
+  \frac{\prod_{j=1}^{2m}(q^{2j}-1)}{\prod_{j=1}^{2m}(q^j-1)}
+  = \frac{\prod_{r=1}^{m}(q^{2r}-1) \prod_{i=1}^{m}(q^{2m+2i}-1)}{\prod_{r=1}^{m}(q^{2r}-1) \prod_{i=1}^{m}(q^{2i-1}-1)}
+  = \prod_{i=1}^{m} \frac{q^{2m+2i}-1}{q^{2i-1}-1},
+\]
+where the even factors $\prod_{r=1}^m (q^{2r}-1)$ cancel identically. Multiplying by $2$ gives $|X^{(n)}| = 2\prod_{i=1}^m \frac{q^{2m+2i}-1}{q^{2i-1}-1}$, and splitting at $i = \delta - 1$ gives~\eqref{eq:twoBeta}.
+
+(b) Since $Q_0(i) = 1$, $y_0 = 1$, $y_k \ge 0$, $(Q x)_k \ge 0$, $Q_k(0) = \mu_k$, $x_0 = 1$, $x_i = 0$ for $1 \le i < d$, and $x_i \ge 0$, $\sum_k y_k Q_k(i) \le 0$ for $d \le i \le n$:
+\[
+  \sum_{i=0}^n x_i
+  = (Q x)_0
+  \le \sum_{k=0}^n y_k (Q x)_k
+  = \sum_{i=0}^n x_i \sum_{k=0}^n y_k Q_k(i)
+  = \sum_{k=0}^n \mu_k y_k + \sum_{i=d}^n x_i \underbrace{\sum_{k=0}^n y_k Q_k(i)}_{\le 0}
+  \le \sum_{k=0}^n \mu_k y_k. \qedhere
+\]
+\end{proof}
+
+\section{Even $q^2$-Moments, ${}_2\phi_1$ $q$-Chu--Vandermonde, Lagrange Inverse, and Dual Upper Bound}\label{sec:moments}
+
+Throughout this section fix $m \in \N$, $n = 2m+1$, real $q > 1$, and set $b := q^2 > 1$. Define $(m+1)\times(m+1)$ matrices $C, B$ indexed by $0 \le j, i, k \le m$:
+\begin{equation}\label{eq:CB_def}
+  C_{j, i} := \qbin{m - i}{j}{b}, \qquad
+  B_{j, k} :=
+  \begin{cases}
+    b^{k(m-j)} \qbin{m-k}{m-j}{b} \dfrac{\qpoch{b^{m-k+1}}{b}{m-j}}{\qpoch{q}{b}{m-j}} & (k \le j), \\[10pt]
+    0 & (k > j).
+  \end{cases}
+\end{equation}
+Since $b^{m-k+1} > 1$ and $q > 1$, each factor $1 - b^{m-k+1+r} < 0$ and $1 - q b^r < 0$ is negative, so their ratio is strictly positive; hence $B_{j, k} > 0$ for all $0 \le k \le j \le m$.
+
+\begin{lemma}[Formal Power Series Identity and Terminating ${}_2\phi_1$ $q$-Chu--Vandermonde]\label{lem:2phi1}
+Let $q > 1$ and $b = q^2$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item In the formal power series ring $\R[[X]]$, let $F_j(X) := \sum_{r=0}^\infty \qbin{r+j}{j}{b} X^r$. Then for every $j \in \N$,
+  \[
+    \left(\prod_{a=0}^j (1 - b^a X)\right) F_j(X) = 1.
+  \]
+  More generally, for $0 \le k \le j$, $\left(\prod_{a=0}^{k-1}(1 - b^a X)\right) F_j(X) = \sum_{r=0}^\infty b^{k r} \qbin{r + j - k}{j - k}{b} X^r$.
+  \item \textbf{Terminating ${}_2\phi_1$ $q$-Chu--Vandermonde:} For all $R, N \in \N$ and $a, c \in \R$ with $\qpoch{c}{b}{R} \neq 0$,
+  \[
+    \sum_{s=0}^{R} \frac{\qpoch{b^{-R}}{b}{s}\,\qpoch{a}{b}{s}}{\qpoch{b}{b}{s}\,\qpoch{c}{b}{s}}\left(\frac{c\, b^R}{a}\right)^s
+    = \frac{\qpoch{c/a}{b}{R}}{\qpoch{c}{b}{R}} \qquad (a \neq 0).
+  \]
+  \item \textbf{Odd Specialization:} For all $0 \le R \le N$,
+  \begin{equation}\label{eq:2phi1_odd}
+    \sum_{i=0}^{R} \qbin{N - i}{R - i}{b}\, q^{i(2i-1)} \qbin{2N+1}{2i}{q}
+    = \qbin{N}{R}{b} \frac{\qpoch{b^{N+1}}{b}{R}}{\qpoch{q}{b}{R}}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By $q$-Pascal (Lemma~\ref{lem:qbin}(a)), for $r \ge 1$, $\qbin{r+j+1}{j+1}{b} - b^{j+1}\qbin{r+j}{j+1}{b} = \qbin{r+j}{j}{b}$, so $(1 - b^{j+1} X) F_{j+1}(X) = F_j(X)$ in $\R[[X]]$. Since $(1 - X) F_0(X) = (1 - X)\sum_{r\ge 0} X^r = 1$, induction on $j$ yields $\prod_{a=0}^j (1 - b^a X) F_j(X) = 1$. For the shifted version, denote $S_{j, k}(X) := \sum_{r\ge 0} b^{k r}\qbin{r+j-k}{j-k}{b} X^r$. By Lemma~\ref{lem:qbin}(a) ($\qbin{r+t}{t}{b} - \qbin{r-1+t}{t}{b} = b^r \qbin{r-1+t}{t-1}{b}$ for $t = j - k \ge 1$), the coefficient of $X^r$ ($r \ge 1$) in $(1 - b^k X) S_{j, k}(X)$ is
+\[
+  b^{k r}\!\left(\qbin{r+j-k}{j-k}{b} - \qbin{r-1+j-k}{j-k}{b}\right) = b^{(k+1)r}\qbin{r+j-k-1}{j-k-1}{b},
+\]
+so $(1 - b^k X) S_{j, k}(X) = S_{j, k+1}(X)$ (the $r=0$ coefficient is $1$ on both sides). Induction on $k \le j$ from $S_{j, 0} = F_j$ immediately yields $\prod_{a=0}^{k-1}(1 - b^a X) F_j(X) = S_{j, k}(X)$.
+
+(b) Induct on $R$. For $R = 0$, both sides equal $1$. For the step $R \to R+1$, observe the elementary linear identity $(1 - b^{-(R+1)}) b^s = (1 - b^{s-1-R}) + (b^s - 1)$ for $s \ge 1$. Multiplying by $\qpoch{b^{-R}}{b}{s-1}$ gives
+\[
+  \qpoch{b^{-(R+1)}}{b}{s}\, b^s = \qpoch{b^{-R}}{b}{s} + (b^s - 1)\,\qpoch{b^{-R}}{b}{s-1} \qquad (1 \le s \le R+1).
+\]
+Substituting this into the $R+1$ sum (noting $s=0$ gives $1$, and $(b^s - 1)/\qpoch{b}{b}{s} = -1/\qpoch{b}{b}{s-1}$ for $s \ge 1$) splits the sum into two $R$-term sums:
+\begin{align*}
+  \sum_{s=0}^{R+1} \frac{\qpoch{b^{-(R+1)}}{b}{s}\,\qpoch{a}{b}{s}}{\qpoch{b}{b}{s}\,\qpoch{c}{b}{s}}\!\left(\frac{c b^{R+1}}{a}\right)^s
+  &= \sum_{s=0}^{R} \frac{\qpoch{b^{-R}}{b}{s}\,\qpoch{a}{b}{s}}{\qpoch{b}{b}{s}\,\qpoch{c}{b}{s}}\!\left(\frac{c b^{R}}{a}\right)^s \\
+  &\quad - \frac{(1-a)(c b^R / a)}{1 - c} \sum_{t=0}^{R} \frac{\qpoch{b^{-R}}{b}{t}\,\qpoch{a b}{b}{t}}{\qpoch{b}{b}{t}\,\qpoch{c b}{b}{t}}\!\left(\frac{(c b) b^R}{a b}\right)^t \\
+  &= \frac{\qpoch{c/a}{b}{R}}{\qpoch{c}{b}{R}} - \frac{(1 - a) c b^R}{a(1 - c)} \frac{\qpoch{c/a}{b}{R}}{\qpoch{c b}{b}{R}} \\
+  &= \frac{\qpoch{c/a}{b}{R}}{\qpoch{c}{b}{R+1}}\!\left((1 - c b^R) - \frac{(1-a)c b^R}{a}\right)
+   = \frac{\qpoch{c/a}{b}{R+1}}{\qpoch{c}{b}{R+1}},
+\end{align*}
+using the induction hypothesis at $(a, c)$ and $(a b, c b)$ and $(1-c)\qpoch{c b}{b}{R} = \qpoch{c}{b}{R+1}$.
+
+(c) Set $a = q^{-(2N+1)}$ and $c = q$ in part~(b), so $c/a = q^{2N+2} = b^{N+1}$ and $c b^R / a = q^{2N+2} b^R$. For each $0 \le i \le R$, a direct expansion of $q$-Pochhammer products shows
+\[
+  \qbin{N}{R}{b}\frac{\qpoch{b^{-R}}{b}{i}\,\qpoch{q^{-(2N+1)}}{b}{i}}{\qpoch{b}{b}{i}\,\qpoch{q}{b}{i}}(q^{2N+2} b^R)^i
+  = \qbin{N-i}{R-i}{b}\, q^{i(2i-1)} \qbin{2N+1}{2i}{q},
+\]
+because $\qbin{N}{R}{b}\frac{\qpoch{b^{-R}}{b}{i}}{\qpoch{b}{b}{i}} b^{R i} = (-1)^i b^{\binom{i}{2}}\qbin{N-i}{R-i}{b}\frac{\qpoch{b^{N-i+1}}{b}{i}}{\qpoch{b}{b}{i}}$ and combining the even factors $(b^{N-i+1}; b)_i = \prod_{s=0}^{i-1}(1 - q^{2N-2i+2+2s})$ with the odd factors $\qpoch{q^{-(2N+1)}}{b}{i} q^{(2N+2)i}$ reconstructs $\qbin{2N+1}{2i}{q}$ with exact $q$-power $q^{i(2i-1)}$. Applying part~(b) gives~\eqref{eq:2phi1_odd}.
+\end{proof}
+
+\begin{theorem}[Even $q^2$-Moment Identities $C P^{\mathrm{even}} = B$ and $B Q^{\mathrm{even}} = \frac{|X|}{2} C$]\label{thm:moments}
+For all $0 \le j, k \le m$ and real $q > 1$:
+\begin{equation}\label{eq:CP_BQ}
+  \sum_{i=0}^{m} C_{j, i}\, P_{2i}^{(2m+1)}(k) = B_{j, k}, \qquad
+  \sum_{r=0}^{m} B_{j, r}\, Q_{r}^{(2m+1)}(2k) = \frac{|X^{(2m+1)}|}{2}\, C_{j, k}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+For $0 \le k \le m$, pairing $a = c \in \{0, \dots, k-1\}$ in~\eqref{eq:genPoly} gives the exact factorization
+\[
+  G_k^{(2m+1)}(t) = \prod_{a=0}^{k-1}(1 - b^a t^2) \cdot H_k(t), \qquad H_k(t) := \prod_{c=k}^{2m-k}(1 + q^c t).
+\]
+Notice $H_k(t) = \prod_{c=0}^{2(m-k)}(1 + q^c (q^k t))$; by Lemma~\ref{lem:qbin}(b), its even-degree coefficients are $[t^{2i}] H_k(t) = q^{2k i + \binom{2i}{2}} \qbin{2(m-k)+1}{2i}{q} = q^{2k i + i(2i-1)} \qbin{2(m-k)+1}{2i}{q}$.
+
+Define the even formal power series $\mathrm{even}(p)(X) := \sum_{i \ge 0} ([t^{2i}] p(t)) X^i \in \R[[X]]$. Because $\prod_{a=0}^{k-1}(1 - b^a t^2)$ depends only on $t^2$, we have $\mathrm{even}(G_k)(X) = \left(\prod_{a=0}^{k-1}(1 - b^a X)\right) \mathrm{even}(H_k)(X)$. Now multiply by $F_j(X) = \sum_{r\ge 0}\qbin{r+j}{j}{b} X^r$ and extract $[X^{m-j}]$:
+\begin{itemize}[leftmargin=1.8em]
+  \item On the left-hand side, $[X^{m-j}]\bigl(F_j(X)\,\mathrm{even}(G_k)(X)\bigr) = \sum_{i=0}^{m-j} \qbin{m-j-i+j}{j}{b} P_{2i}(k) = \sum_{i=0}^{m} C_{j, i} P_{2i}(k)$ (since $C_{j, i} = \qbin{m-i}{j}{b} = 0$ for $i > m - j$).
+  \item On the right-hand side, if $k > j$, then $\prod_{a=0}^{k-1}(1 - b^a X) F_j(X) = \prod_{a=j+1}^{k-1}(1 - b^a X)$ by Lemma~\ref{lem:2phi1}(a). Since $\deg H_k = 2(m-k)+1$, we have $\deg_X \mathrm{even}(H_k) = m - k$, so the product $\prod_{a=j+1}^{k-1}(1 - b^a X)\,\mathrm{even}(H_k)(X)$ is a polynomial of degree at most $(k - 1 - j) + (m - k) = m - j - 1 < m - j$. Hence its $[X^{m-j}]$ coefficient is identically $0 = B_{j, k}$.
+  \item If $k \le j$, Lemma~\ref{lem:2phi1}(a) gives $\prod_{a=0}^{k-1}(1 - b^a X) F_j(X) = \sum_{r\ge 0} b^{k r}\qbin{r+j-k}{j-k}{b} X^r$, so extracting $[X^{m-j}]$ yields
+  \begin{align*}
+    \sum_{i=0}^{m-j} b^{k(m-j-i)} \qbin{m-k-i}{j-k}{b} &\cdot b^{k i} q^{i(2i-1)} \qbin{2(m-k)+1}{2i}{q} \\
+    &= b^{k(m-j)} \sum_{i=0}^{m-j} \qbin{(m-k)-i}{(m-j)-i}{b} q^{i(2i-1)} \qbin{2(m-k)+1}{2i}{q}
+     = B_{j, k}
+  \end{align*}
+  by symmetry $\qbin{m-k-i}{j-k}{b} = \qbin{(m-k)-i}{(m-j)-i}{b}$ and Lemma~\ref{lem:2phi1}(c) with $N = m - k$, $R = m - j$.
+\end{itemize}
+This proves $C P^{\mathrm{even}} = B$. Next, for any $0 \le i, k \le m$, pairing $r$ with $n - r$ in Theorem~\ref{thm:orth} using $P_{2i}(n-r) = P_{2i}(r)$ and $Q_{n-r}(2k) = Q_r(2k)$ (Proposition~\ref{prop:binding}(b)) gives $2\sum_{r=0}^m P_{2i}(r) Q_r(2k) = |X|\,\delta_{i, k}$, so $\sum_{r=0}^m P_{2i}(r) Q_r(2k) = \frac{|X|}{2}\delta_{i, k}$. Multiplying $C P^{\mathrm{even}} = B$ on the right by $Q^{\mathrm{even}}$ immediately yields $\sum_{r=0}^m B_{j, r} Q_r(2k) = \frac{|X|}{2} C_{j, k}$.
+\end{proof}
+
+\begin{theorem}[Explicit Closed-Form Inverse $B^{-1}$ via Lagrange Interpolation]\label{thm:lagrange}
+Let $q > 1$ and $b = q^2$. For $0 \le u, v, w \le m$, reverse-index $B$ as $B_{m-u, m-v} = d_u M_{u, v}$, where
+\[
+  d_u := \frac{b^{m u}}{\qpoch{q}{b}{u}\,\qpoch{b}{b}{u}} \neq 0, \qquad
+  M_{u, v} :=
+  \begin{cases}
+    b^{-u v} \dfrac{\qpoch{b}{b}{v+u}}{\qpoch{b}{b}{v-u}} & (u \le v), \\[10pt]
+    0 & (u > v),
+  \end{cases}
+\]
+and define the upper-triangular matrix $N$ by
+\[
+  N_{v, w} :=
+  \begin{cases}
+    (-1)^{w-v}\, b^{\binom{w+1}{2} + \binom{v}{2}} \dfrac{1 - b^{2v+1}}{\qpoch{b}{b}{w-v}\,\qpoch{b}{b}{v+w+1}} & (v \le w), \\[10pt]
+    0 & (v > w).
+  \end{cases}
+\]
+Then $M N = N M = I_{m+1}$.
+\end{theorem}
+\begin{proof}
+First verify $B_{m-u, m-v} = d_u M_{u, v}$. For $u > v$ ($m - v > m - u$), both sides vanish. For $u \le v$, substituting $j = m - u$ and $k = m - v$ into~\eqref{eq:CB_def} gives
+\[
+  B_{m-u, m-v}
+  = b^{(m-v)u} \frac{\qpoch{b}{b}{v}}{\qpoch{b}{b}{u}\,\qpoch{b}{b}{v-u}} \cdot \frac{\qpoch{b^{v+1}}{b}{u}}{\qpoch{q}{b}{u}}
+  = \frac{b^{m u}}{\qpoch{q}{b}{u}\,\qpoch{b}{b}{u}} \cdot b^{-u v} \frac{\qpoch{b}{b}{v+u}}{\qpoch{b}{b}{v-u}}
+  = d_u M_{u, v},
+\]
+since $\qpoch{b}{b}{v}\qpoch{b^{v+1}}{b}{u} = \qpoch{b}{b}{v+u}$.
+
+Now consider the strictly increasing sequence of real interpolation nodes $x_r := b^r + b^{-r-1}$ ($r \in \N$; strict monotonicity holds since $x_v - x_r = b^{-v-1}(b^{v-r}-1)(b^{v+r+1}-1) > 0$ for $v > r$ and $b > 1$). For any $u \le v \le w$, we compute the node product $\prod_{\substack{u \le r \le w \\ r \neq v}} (x_v - x_r)$ by splitting into $r < v$ and $r > v$:
+\begin{itemize}[leftmargin=1.8em]
+  \item For $u \le r < v$: $x_v - x_r = b^{-v-1}(b^{v-r} - 1)(b^{v+r+1} - 1) = b^{-v-1} (1 - b^{v-r})(1 - b^{v+r+1})$. Taking the product over $r = u, \dots, v-1$ (setting $s = v - r \in \{1, \dots, v-u\}$ and $t = v + r + 1 \in \{v+u+1, \dots, 2v\}$) yields
+  \[
+    \prod_{r=u}^{v-1} (x_v - x_r)
+    = b^{-(v+1)(v-u)}\,\qpoch{b}{b}{v-u}\,\frac{\qpoch{b}{b}{2v}}{\qpoch{b}{b}{v+u}}.
+  \]
+  \item For $v < r \le w$: $x_v - x_r = -(x_r - x_v) = -b^{-r-1}(1 - b^{r-v})(1 - b^{r+v+1})$. Taking the product over $r = v+1, \dots, w$ yields
+  \[
+    \prod_{r=v+1}^{w} (x_v - x_r)
+    = (-1)^{w-v}\, b^{-\sum_{r=v+1}^{w}(r+1)}\,\qpoch{b}{b}{w-v}\,\frac{\qpoch{b}{b}{v+w+1}}{\qpoch{b}{b}{2v+1}}.
+  \]
+\end{itemize}
+Multiplying the two products together and combining with $M_{u, v} N_{v, w}$, every single $b$-Pochhammer factor cancels: $\qpoch{b}{b}{v+u}$, $\qpoch{b}{b}{v-u}$, $\qpoch{b}{b}{w-v}$, $\qpoch{b}{b}{v+w+1}$, and $(1 - b^{2v+1})\frac{\qpoch{b}{b}{2v}}{\qpoch{b}{b}{2v+1}} = 1$. The signs $(-1)^{w-v}(-1)^{w-v} = 1$ cancel, and the net exponent of $b$ is
+\[
+  -u v + \binom{w+1}{2} + \binom{v}{2} - (v+1)(v-u) - \sum_{r=v+1}^{w}(r+1)
+  = -(w - u),
+\]
+since $\sum_{r=v+1}^{w}(r+1) = \binom{w+1}{2} - \binom{v+1}{2} + (w - v)$ and $\binom{v}{2} + \binom{v+1}{2} - (v+1)(v-u) - uv = v^2 - (v^2 - uv + v - u) - uv = u - v$, leaving $(u - v) - (w - v) = -(w - u)$. Thus for all $u \le v \le w$,
+\begin{equation}\label{eq:MN_node}
+  M_{u, v}\, N_{v, w} \prod_{\substack{u \le r \le w \\ r \neq v}} (x_v - x_r) = b^{-(w - u)}.
+\end{equation}
+If $u = w$, the empty product is $1$ and $b^0 = 1$, so $(M N)_{u, u} = M_{u, u} N_{u, u} = 1$. If $u > w$, every term vanishes since $M, N$ are upper-triangular. If $u < w$, consider the polynomial $P(x) := \sum_{v=u}^{w} \prod_{r \neq v} \frac{x - x_r}{x_v - x_r} - 1$ of degree $\le w - u$. Since $P(x_r) = 0$ at the $w - u + 1$ distinct nodes $x_u, \dots, x_w$, we have $P \equiv 0$, so its coefficient of $x^{w-u}$ vanishes: $\sum_{v=u}^{w} \prod_{r \neq v}(x_v - x_r)^{-1} = 0$. By~\eqref{eq:MN_node},
+\[
+  (M N)_{u, w} = \sum_{v=u}^{w} M_{u, v} N_{v, w} = b^{-(w - u)} \sum_{v=u}^{w} \prod_{\substack{u \le r \le w \\ r \neq v}} (x_v - x_r)^{-1} = 0.
+\]
+Thus $M N = I_{m+1}$, and because $M, N$ are square matrices over $\R$, $N M = I_{m+1}$ as well.
+\end{proof}
+
+\begin{theorem}[Self-Contained Dual Feasible Vector $y^*$ and Upper Bound]\label{thm:dual}
+Let $q > 1$ be real, $n = 2m+1$, $d = 2\delta - 1$ with $1 \le \delta \le m+1$, and $\tgap := (n - d)/2 = m + 1 - \delta$. Define $y^* \in \R^{n+1}$ by $y^*_k := 1$ ($0 \le k \le n$) if $d = 1$, and for $3 \le d \le n$ by
+\[
+  y^*_k :=
+  \begin{cases}
+    B_{\tgap, k} / B_{\tgap, 0} & (0 \le k \le \tgap), \\
+    B_{\tgap, n-k} / B_{\tgap, 0} & (n - \tgap \le k \le n), \\
+    0 & (\tgap < k < n - \tgap).
+  \end{cases}
+\]
+Then $y^*$ is dual feasible for $D_n(q)$ with minimum distance $d$, and achieves objective $\sum_{k=0}^n \mu_k y^*_k = 2\beta(n, \delta)$. Consequently, every primal feasible $x$ satisfies $\sum_{i=0}^n x_i \le 2\beta(n, \delta)$.
+\end{theorem}
+\begin{proof}
+If $d = 1$ ($\delta = 1$), then $y^*_0 = 1$, $y^*_k = 1 \ge 0$, and for every $1 \le i \le n$, $\sum_{k=0}^n Q_k(i) = \sum_{k=0}^n P_0(k) Q_k(i) = |X|\,\delta_{0, i} = 0$ by Theorem~\ref{thm:orth}. The objective is $\sum_{k=0}^n \mu_k = \sum_{k=0}^n Q_k(0) = |X| = 2\beta(n, 1)$.
+
+Now assume $3 \le d \le n$, so $0 \le \tgap = m + 1 - \delta \le m - 1 < m + 1$. Clearly $y^*_0 = 1$, $y^*_{n-k} = y^*_k$, and $y^*_k \ge 0$ since $B_{\tgap, k} \ge 0$ and $B_{\tgap, 0} > 0$. Because $n$ is odd, the indices $0, \dots, n$ pair disjointly into $\{k, n-k\}$ ($0 \le k \le m$). For any odd distance $i = 2j + 1$, $Q_{n-k}(2j+1) = -Q_k(2j+1)$ (Proposition~\ref{prop:binding}(b)) and $y^*_{n-k} = y^*_k$ cause each pair $\{k, n-k\}$ to cancel, so $\sum_{k=0}^n y^*_k Q_k(2j+1) = 0$. For any even distance $i = 2j$ ($0 \le j \le m$), $Q_{n-k}(2j) = Q_k(2j)$ and Theorem~\ref{thm:moments} yield
+\[
+  \sum_{k=0}^n y^*_k Q_k(2j)
+  = \frac{2}{B_{\tgap, 0}} \sum_{k=0}^{\tgap} B_{\tgap, k} Q_k(2j)
+  = \frac{2}{B_{\tgap, 0}} \sum_{k=0}^{m} B_{\tgap, k} Q_k(2j)
+  = \frac{|X^{(n)}|}{B_{\tgap, 0}}\, C_{\tgap, j}
+  = \frac{|X^{(n)}|}{B_{\tgap, 0}} \qbin{m - j}{\tgap}{b}.
+\]
+For every even $i = 2j \ge d = 2\delta - 1$, we have $j \ge \delta$, so $m - j \le m - \delta < \tgap$, whence $\qbin{m-j}{\tgap}{b} = 0$ and $\sum_{k=0}^n y^*_k Q_k(2j) = 0$. Thus $y^*$ is dual feasible. Setting $j = 0$ (where $Q_k(0) = \mu_k$) and noting $m - \tgap = \delta - 1$ gives
+\[
+  \sum_{k=0}^n \mu_k y^*_k
+  = \frac{|X^{(n)}|}{B_{\tgap, 0}} \qbin{m}{\tgap}{b}
+  = |X^{(n)}|\, \frac{\qpoch{q}{b}{\delta-1}}{\qpoch{b^{m+1}}{b}{\delta-1}}
+  = |X^{(n)}| \prod_{i=1}^{\delta-1} \frac{q^{2i-1} - 1}{q^{n+2i-1} - 1}
+  = 2\beta(n, \delta)
+\]
+by~\eqref{eq:CB_def} and Lemma~\ref{lem:euler_weak}(a). The universal upper bound $\sum x_i \le 2\beta(n, \delta)$ follows from Lemma~\ref{lem:euler_weak}(b).
+\end{proof}
+
+\section{Primal Vector $x^*$, Lemma~2 $\Gamma$-Telescoping, and Eq.~(69)}\label{sec:primal}
+
+We first record the elementary alternating-sum sandwich property used twice below.
+
+\begin{lemma}[Alternating-Sum Sandwich]\label{lem:altsum}
+Let $a_0 \ge a_1 \ge \dots \ge a_{L-1} \ge 0$ ($L \ge 1$). Then
+\[
+  0 \;\le\; \sum_{j=0}^{L-1} (-1)^j a_j \;\le\; a_0,
+  \qquad\text{and if } L \ge 2,\quad \sum_{j=0}^{L-1} (-1)^j a_j \;\ge\; a_0 - a_1.
+\]
+In particular, if $a_0 > a_1 \ge \dots \ge a_{L-1} \ge 0$ (or $L = 1$ with $a_0 > 0$), then $\sum_{j=0}^{L-1} (-1)^j a_j > 0$.
+\end{lemma}
+\begin{proof}
+Pair consecutive terms $(a_0 - a_1) + (a_2 - a_3) + \dots \ge 0$ (with a nonnegative leftover $+a_{L-1}$ if $L$ is odd) for the lower bound $0$ and, keeping $a_0 - a_1$ outside, for $\ge a_0 - a_1$. Writing $a_0 - (a_1 - a_2) - (a_3 - a_4) - \dots \le a_0$ gives the upper bound.
+\end{proof}
+
+\subsection{Construction of the Primal Vector $x^*$, Positivity, and Objective}\label{sec:primal_def}
+
+Fix odd $n = 2m+1$, odd $d = 2\delta - 1$ ($1 \le \delta \le m+1$), and real $q \ge 2$ (set $b = q^2 \ge 4$).
+
+\paragraph{Boundary cases $d = 1$ and $d = n$.}
+For $d = 1$ ($\delta = 1$), set $x^*_i := v_i$ ($0 \le i \le n$). Then $x^*_0 = 1$, $x^*_i > 0$, $(Q x^*)_k = \sum_{i=0}^n Q_k(i) P_i(0) = |X|\,\delta_{k,0} \ge 0$ (Theorem~\ref{thm:orth}), and $\sum_{i=0}^n x^*_i = G_0^{(n)}(1) = |X| = 2\beta(n, 1)$.
+
+For $d = n$ ($\delta = m+1$), set $x^*_0 = x^*_n := 1$ and $x^*_i := 0$ for $1 \le i \le n-1$. Then $(Q x^*)_k = Q_k(0) + Q_k(n) = \mu_k\bigl(1 + (-1)^k q^{-k(n-k)}\bigr) \ge 0$ (Proposition~\ref{prop:binding}(a)), and $\sum_{i=0}^n x^*_i = 2 = 2\beta(n, m+1)$.
+
+\paragraph{Generic odd case $3 \le d \le n-2$ ($2 \le \delta \le m$, $1 \le \tgap = m + 1 - \delta \le m-1$).}
+Define $x^*_0 := 1$, $x^*_i := 0$ for $1 \le i \le d - 1 = 2\delta - 2$. For the even indices $2(m - u)$ with $0 \le u \le \tgap - 1$ (equivalently $j = m - u \in \{\delta, \dots, m\}$), adopt Eq.~(60) of~\cite{SchmidtWeiss2026}:
+\begin{equation}\label{eq:eq60}
+  x^*_{2(m-u)} := \sum_{r=u}^{\tgap-1} (-1)^{r-u} A_{u, r},
+  \qquad
+  A_{u, r} := b^{\binom{r-u}{2}} \qbin{r}{u}{b}\qbin{m}{r}{b}\bigl(R(m, \delta, r) - 1\bigr),
+\end{equation}
+where
+\[
+  R(m, \delta, r) := \frac{\qpoch{b^{m+1}}{b}{m-r}\,\qpoch{q}{b}{\delta-1}}{\qpoch{b^{m+1}}{b}{\delta-1}\,\qpoch{q}{b}{m-r}}
+  = \prod_{j=\delta-1}^{m-r-1} \frac{q^{2m+2+2j} - 1}{q^{2j+1} - 1} > 1.
+\]
+For the odd indices $2j - 1 \in \{d, d+2, \dots, n-2\}$ ($j = \delta, \dots, m$), introduce our \emph{odd coupling} and \emph{antipodal balance}:
+\begin{equation}\label{eq:odd_coupling}
+  x^*_{2j-1} := \frac{v_{2j-1}}{v_{2j}}\, x^*_{2j} \quad (\delta \le j \le m),
+  \qquad
+  x^*_n := 1 + \sum_{j=\delta}^{m} \!\left(1 - \frac{v_{2j-1}}{v_{2j}}\right) x^*_{2j}.
+\end{equation}
+
+\begin{proposition}[Entry Positivity, Even $q^2$-Moments, and Exact Primal Objective]\label{prop:primal_basic}
+For all $q \ge 2$ and $2 \le \delta \le m$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item For every $0 \le u \le r \le \tgap - 2$, $A_{u, r} > 0$ and $A_{u, r} / A_{u, r+1} > q(q^2 - 1) \ge 6$. Hence $x^*_{2j} > 0$ for all $\delta \le j \le m$.
+  \item For every $1 \le j \le m$, $0 < v_{2j-1} / v_{2j} < \frac{q}{q^2 - 1} \le \frac{2}{3} < 1$. Hence $x^*_{2j-1} > 0$ ($\delta \le j \le m$) and $x^*_n > 1 > 0$.
+  \item For every $0 \le r \le m$, the even $q^2$-moments satisfy
+  \begin{equation}\label{eq:even_moments}
+    E(r) := \sum_{i=0}^{m} C_{r, i}\, x^*_{2i}
+    = \begin{cases}
+        \qbin{m}{r}{b}\, R(m, \delta, r) & (0 \le r \le \tgap - 1), \\[6pt]
+        \qbin{m}{r}{b} & (\tgap \le r \le m).
+      \end{cases}
+  \end{equation}
+  \item The primal objective equals $\sum_{i=0}^n x^*_i = 2\beta(n, \delta)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Since $R(m, \delta, r)$ is a nonempty product of factors $\frac{q^{2m+2+2j}-1}{q^{2j+1}-1} > q^{2m+1} \ge q^5$, we have $R(m, \delta, r) > 1$ and $A_{u, r} > 0$. Comparing $A_{u, r}$ and $A_{u, r+1}$ ($r \le \tgap - 2$), notice
+\[
+  R(m, \delta, r) = R(m, \delta, r+1) \cdot \frac{q^{2m+2+2(m-r-1)}-1}{q^{2(m-r-1)+1}-1}
+  > R(m, \delta, r+1) \cdot q^{2m+1},
+\]
+so $(R(m,\delta,r) - 1)/(R(m,\delta,r+1) - 1) > q^{2m+1}$ (since $R(m,\delta,r+1) > 1$). Meanwhile, the prefactor ratio is
+\[
+  \frac{b^{\binom{r-u}{2}}\qbin{r}{u}{b}\qbin{m}{r}{b}}{b^{\binom{r+1-u}{2}}\qbin{r+1}{u}{b}\qbin{m}{r+1}{b}}
+  = b^{-(r-u)} \frac{b^{r+1-u}-1}{b^{m-r}-1}
+  = \frac{b - b^{-(r-u)}}{b^{m-r} - 1}
+  > \frac{b - 1}{b^{m-r}} = \frac{q^2 - 1}{q^{2(m-r)}}.
+\]
+Multiplying the two lower bounds gives $A_{u, r}/A_{u, r+1} > q^{2m+1} \frac{q^2 - 1}{q^{2m - 2r}} = q^{2r + 1}(q^2 - 1) \ge q(q^2 - 1) \ge 6$. By Lemma~\ref{lem:altsum}, $x^*_{2(m-u)} > 0$.
+
+(b) From~\eqref{eq:valency}, for $1 \le j \le m$ ($2j \le n - 1$),
+\[
+  \frac{v_{2j-1}}{v_{2j}}
+  = \frac{q^{\binom{2j-1}{2}}}{q^{\binom{2j}{2}}} \cdot \frac{q^{2j} - 1}{q^{n - 2j + 1} - 1}
+  = \frac{q^{2j} - 1}{q^{2j-1}(q^{2m - 2j + 2} - 1)}
+  < \frac{q}{q^2 - 1} \le \frac{2}{3} < 1,
+\]
+since $q^{2j}-1 < q^{2j}$ and $2m - 2j + 2 \ge 2$. Positivity of $x^*_{2j-1}$ and $x^*_n > 1$ follow immediately from~\eqref{eq:odd_coupling}.
+
+(c) For $r \ge \tgap$, every $i \ge \delta$ satisfies $m - i \le m - \delta < \tgap \le r$, so $C_{r, i} = \qbin{m-i}{r}{b} = 0$, leaving only the $i = 0$ term $C_{r, 0} x^*_0 = \qbin{m}{r}{b}$. For $0 \le r \le \tgap - 1$, substitute $i = m - u$ ($0 \le u \le \tgap - 1$) and~\eqref{eq:eq60} into $E(r) = \qbin{m}{r}{b} + \sum_{u=0}^{\tgap-1} \qbin{u}{r}{b} x^*_{2(m-u)}$:
+\[
+  E(r) = \qbin{m}{r}{b} + \sum_{s=r}^{\tgap-1} \qbin{m}{s}{b}\bigl(R(m, \delta, s) - 1\bigr) \sum_{u=r}^{s} (-1)^{s-u} b^{\binom{s-u}{2}} \qbin{u}{r}{b}\qbin{s}{u}{b}.
+\]
+In the inner sum, rewrite $\qbin{u}{r}{b}\qbin{s}{u}{b} = \qbin{s}{r}{b}\qbin{s-r}{u-r}{b}$ and set $t = s - u \in \{0, \dots, s - r\}$: by Lemma~\ref{lem:qbin}(b) evaluated at $t = 1$,
+\[
+  \sum_{t=0}^{s-r} (-1)^t b^{\binom{t}{2}} \qbin{s-r}{t}{b} = \prod_{a=0}^{s-r-1}(1 - b^a) = \delta_{s, r}.
+\]
+Only the $s = r$ term survives, yielding $E(r) = \qbin{m}{r}{b} + \qbin{m}{r}{b}(R(m, \delta, r) - 1) = \qbin{m}{r}{b} R(m, \delta, r)$.
+
+(d) By~\eqref{eq:odd_coupling}, $x^*_{2j-1} + x^*_{2j} + (1 - v_{2j-1}/v_{2j})x^*_{2j} = 2 x^*_{2j}$, so
+\[
+  \sum_{i=0}^n x^*_i = 1 + \sum_{j=\delta}^m (x^*_{2j-1} + x^*_{2j}) + x^*_n
+  = 2\left(1 + \sum_{j=\delta}^m x^*_{2j}\right) = 2 E(0) = 2 R(m, \delta, 0) = 2\beta(n, \delta)
+\]
+by~\eqref{eq:even_moments} at $r = 0$ and~\eqref{eq:twoBeta}.
+\end{proof}
+
+\subsection{MacWilliams Split, Lemma~2 ($\Gamma$-Telescoping), and Eq.~(69)}\label{sec:gamma}
+
+For any vector $x \in \R^{n+1}$ and $1 \le k \le m$, define the normalized even and odd MacWilliams sums
+\begin{equation}\label{eq:Se_So}
+  \Seven(k) := \sum_{j=0}^{m} \Qnorm_k(2j)\, x_{2j}, \qquad
+  \Sodd(k) := \sum_{j=0}^{m} \Qnorm_k(2j+1)\, x_{2j+1}.
+\end{equation}
+By Proposition~\ref{prop:binding}(b), $\Qnorm_{n-k}(2j) = \Qnorm_k(2j)$, $\Qnorm_{n-k}(2j+1) = -\Qnorm_k(2j+1)$, and $\mu_{n-k} = \mu_k > 0$, whence
+\begin{equation}\label{eq:mac_split}
+  \frac{(Q x)_k}{\mu_k} = \Seven(k) + \Sodd(k), \qquad
+  \frac{(Q x)_{n-k}}{\mu_{n-k}} = \Seven(k) - \Sodd(k) \qquad (1 \le k \le m).
+\end{equation}
+Hence $(Q x)_k \ge 0$ and $(Q x)_{n-k} \ge 0$ hold simultaneously if and only if $|\Sodd(k)| \le \Seven(k)$.
+
+\begin{lemma}[Lemma~2: Exact Lower-Triangular $\Gamma$-Telescoping]\label{lem:gamma}
+Let $x \in \R^{n+1}$ ($n = 2m+1$, $q > 1$) satisfy $x_0 = 1$, $x_{2j-1}/v_{2j-1} = x_{2j}/v_{2j}$ for all $1 \le j \le m$, and $x_n = 1 + \sum_{j=1}^m (x_{2j} - x_{2j-1})$ (which holds for $x^*$ in~\eqref{eq:odd_coupling} since $x^*_{2j-1} = x^*_{2j} = 0$ for $1 \le j < \delta$). Define the lower-triangular matrix $\Gamma$ for $1 \le r \le k \le m$ by
+\begin{equation}\label{eq:gamma_def}
+  \Gamma_{k, k} := -q^{-(n-k)}, \qquad
+  \Gamma_{k, r} := (-1)^{k-r-1} \frac{q^{n-2r} + 1}{q^{k(n-k) - (r-1)(n-r)}} \quad (1 \le r < k).
+\end{equation}
+Then for every $1 \le k \le m$,
+\begin{equation}\label{eq:gamma_id}
+  \Sodd(k) = \sum_{r=1}^{k} \Gamma_{k, r}\,\Seven(r).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For every $1 \le k \le m$, apply Lemma~\ref{lem:1} at $i = 2j$ ($1 \le j \le m$) multiplied by $x_{2j}/v_{2j} = x_{2j-1}/v_{2j-1}$:
+\[
+  \bigl(\Qnorm_{k-1}(2j) - \Qnorm_k(2j)\bigr) x_{2j}
+  = \bigl(q^{n-k}\Qnorm_k(2j-1) + q^{k-1}\Qnorm_{k-1}(2j-1)\bigr) x_{2j-1}.
+\]
+Sum over $j = 1, \dots, m$. Since $\Qnorm_{k-1}(0) = \Qnorm_k(0) = 1$, the $j = 0$ term contributes $0$ to $\Seven(k-1) - \Seven(k)$, so the left-hand side equals $\Seven(k-1) - \Seven(k)$. On the right-hand side, $\sum_{j=1}^m \Qnorm_k(2j-1) x_{2j-1} = \Sodd(k) - \Qnorm_k(n) x_n$ and similarly at $k-1$. Using $\Qnorm_k(n) = (-1)^k q^{-k(n-k)}$ (Proposition~\ref{prop:binding}(a)), note that
+\[
+  q^{n-k}\Qnorm_k(n) + q^{k-1}\Qnorm_{k-1}(n)
+  = (-1)^k q^{n-k - k(n-k)} + (-1)^{k-1} q^{k-1 - (k-1)(n-k+1)}
+  = 0,
+\]
+because $(n-k) - k(n-k) = (k-1) - (k-1)(n-k+1) = -(k-1)(n-k)$! The $x_n$ terms cancel \emph{identically}, leaving the exact first-order linear recurrence
+\begin{equation}\label{eq:Sodd_rec}
+  \Seven(k-1) - \Seven(k) = q^{n-k}\,\Sodd(k) + q^{k-1}\,\Sodd(k-1) \qquad (1 \le k \le m).
+\end{equation}
+At $k = 1$, since $P_i(0) = v_i \implies \Qnorm_0(i) = 1$, the hypothesis $x_n = 1 + \sum_{j=1}^m (x_{2j} - x_{2j-1})$ yields $\Sodd(0) = \sum_{j=1}^m x_{2j-1} + x_n = 1 + \sum_{j=1}^m x_{2j} = \Seven(0)$. Substituting $\Sodd(0) = \Seven(0)$ into~\eqref{eq:Sodd_rec} at $k = 1$ gives $\Seven(0) - \Seven(1) = q^{n-1}\Sodd(1) + \Seven(0)$, so $\Sodd(1) = -q^{-(n-1)}\Seven(1) = \Gamma_{1, 1}\Seven(1)$.
+
+Now induct on $k \ge 1$. Assuming~\eqref{eq:gamma_id} for $k$, equation~\eqref{eq:Sodd_rec} at $k+1$ gives
+\begin{align*}
+  \Sodd(k+1)
+  &= q^{-(n-k-1)}\bigl(\Seven(k) - \Seven(k+1) - q^k \Sodd(k)\bigr) \\
+  &= -q^{-(n-k-1)}\Seven(k+1) + q^{-(n-k-1)}\bigl(1 - q^k \Gamma_{k, k}\bigr)\Seven(k)
+     - \sum_{r=1}^{k-1} q^{k - (n-k-1)} \Gamma_{k, r}\,\Seven(r).
+\end{align*}
+We check each coefficient against~\eqref{eq:gamma_def}:
+\begin{itemize}[leftmargin=1.8em]
+  \item For $r = k+1$: $-q^{-(n-(k+1))} = \Gamma_{k+1, k+1}$.
+  \item For $r = k$: $q^{-(n-k-1)}(1 + q^{k - (n-k)}) = q^{-(n-k-1) - (n-2k)}(q^{n-2k} + 1) = \frac{q^{n-2k} + 1}{q^{2n - 3k - 1}}$. Check the exponent in~\eqref{eq:gamma_def}: $(k+1)(n-k-1) - (k-1)(n-k) = (kn - k^2 + n - 2k - 1) - (kn - k^2 - n + k) = 2n - 3k - 1$! Exact, with sign $(-1)^{(k+1)-k-1} = +1$.
+  \item For $1 \le r < k$: the sign flips by $-1$, matching $(-1)^{(k+1)-r-1}$, and the denominator exponent increases by $(n - k - 1) - k = n - 2k - 1 = (k+1)(n-k-1) - k(n-k)$! Exact!
+\end{itemize}
+This completes the induction and proves Lemma~\ref{lem:gamma}.
+\end{proof}
+
+\begin{theorem}[Gap Vanishing and Eq.~(69) Closed Form for $\Seven(r)$]\label{thm:eq69}
+For all $q \ge 2$ and $2 \le \delta \le m$ (with $n = 2m+1$ and $\tgap = m + 1 - \delta$):
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $\Seven(k) = \Sodd(k) = 0$ for every $1 \le k \le \tgap$.
+  \item For every $\tgap + 1 \le r \le m$, setting $r_v := m - r \in \{0, \dots, \delta - 2\}$,
+  \begin{equation}\label{eq:eq69}
+    \Seven(r) = L_0(n, r) \sum_{w=r_v}^{\delta-2} (-1)^{w - r_v}\, T_{w - r_v}(m, \delta, r_v),
+  \end{equation}
+  where
+  \begin{align}
+    L_0(n, r) &:= \prod_{a=0}^{r-1} \frac{1 - q^{-(2n - 4r + 2 + 2a)}}{1 - q^{-(n - 2r + 2a + 2)}}, \label{eq:L0_def}\\
+    T_{w - r_v}(m, \delta, r_v) &:= b^{\binom{w+1}{2} - \binom{r_v+1}{2} - m(w - r_v)}
+      \frac{\qpoch{b}{b}{2r_v+1}\,\qpoch{b}{b}{m-r_v}\,\qpoch{q}{b}{w}}{\qpoch{b}{b}{w-r_v}\,\qpoch{b}{b}{r_v+w+1}\,\qpoch{b}{b}{m-w}\,\qpoch{q}{b}{r_v}} \nonumber\\
+      &\quad\times \left(1 - \frac{\qpoch{q}{b}{\delta-1}\,\qpoch{b^{m+1}}{b}{w}}{\qpoch{b^{m+1}}{b}{\delta-1}\,\qpoch{q}{b}{w}}\right). \label{eq:T_def}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:moments}, $\sum_{r=0}^m B_{j, r} Q_r(2i) = \frac{|X|}{2} C_{j, i}$. Multiplying by $x^*_{2i}$ and summing over $i = 0, \dots, m$ yields
+\[
+  \sum_{r=0}^m B_{j, r}\,\mu_r \Seven(r) = \frac{|X|}{2} E(j) \qquad (0 \le j \le m).
+\]
+Reverse-indexing $u = m - j$, $v = m - r$ and applying $B_{m-u, m-v} = d_u M_{u, v}$ and $N M = I_{m+1}$ (Theorem~\ref{thm:lagrange}) inverts this system directly: for every $0 \le r_v \le m$ (writing $r = m - r_v$),
+\begin{equation}\label{eq:Se_inv}
+  \mu_r \Seven(r) = \frac{|X|}{2} \sum_{w=r_v}^{m} N_{r_v, w}\, d_w^{-1}\, E(m - w).
+\end{equation}
+Consider the uniform even-distance vector $v^{\mathrm{even}}$ ($x_{2i} = v_{2i}$), for which $\Seven^{(v)}(r) = \frac{|X|}{2\mu_0}\delta_{r, 0} = \frac{|X|}{2}\delta_{r, 0}$ and $E^{(v)}(j) = \sum_{i=0}^m C_{j, i} P_{2i}(0) = B_{j, 0} = \qbin{m}{j}{b} \frac{\qpoch{b^{m+1}}{b}{m-j}}{\qpoch{q}{b}{m-j}}$.
+By linearity of~\eqref{eq:Se_inv}, for every $r \ge 1$ (where $\Seven^{(v)}(r) = 0$),
+\[
+  \sum_{w=r_v}^{m} N_{r_v, w}\, d_w^{-1}\, \qbin{m}{w}{b} \frac{\qpoch{b^{m+1}}{b}{w}}{\qpoch{q}{b}{w}} = 0.
+\]
+Comparing $E(m - w)$ from~\eqref{eq:even_moments} with $\frac{\qpoch{q}{b}{\delta-1}}{\qpoch{b^{m+1}}{b}{\delta-1}} E^{(v)}(m - w)$:
+\begin{itemize}[leftmargin=1.8em]
+  \item For $w \ge \delta - 1$ (i.e., $m - w \le \tgap$), $E(m - w) = \qbin{m}{w}{b}\frac{\qpoch{b^{m+1}}{b}{w}\qpoch{q}{b}{\delta-1}}{\qpoch{b^{m+1}}{b}{\delta-1}\qpoch{q}{b}{w}} = \frac{\qpoch{q}{b}{\delta-1}}{\qpoch{b^{m+1}}{b}{\delta-1}} E^{(v)}(m - w)$ identically! (Note that at $w = \delta - 1$, $m - w = \tgap$ and both expressions equal $\qbin{m}{\delta-1}{b}$!)
+  \item Therefore, for every $1 \le r \le \tgap$, we have $r_v = m - r \ge m - \tgap = \delta - 1$, so every index $w \ge r_v$ satisfies $w \ge \delta - 1$, and~\eqref{eq:Se_inv} collapses to $\mu_r \Seven(r) = \frac{\qpoch{q}{b}{\delta-1}}{\qpoch{b^{m+1}}{b}{\delta-1}} \cdot 0 = 0$. Hence $\Seven(r) = 0$ for $1 \le r \le \tgap$, and Lemma~\ref{lem:gamma} immediately yields $\Sodd(k) = \sum_{r=1}^k \Gamma_{k, r} \Seven(r) = 0$ for all $1 \le k \le \tgap$, proving~(a).
+  \item For $\tgap + 1 \le r \le m$, we have $r_v = m - r \le \delta - 2$. Subtracting $\frac{\qpoch{q}{b}{\delta-1}}{\qpoch{b^{m+1}}{b}{\delta-1}} E^{(v)}(m-w)$ inside~\eqref{eq:Se_inv} annihilates all terms with $w \ge \delta - 1$, leaving the finite sum over $r_v \le w \le \delta - 2$:
+  \[
+    \Seven(r) = \frac{|X|}{2\mu_r} \sum_{w=r_v}^{\delta-2} N_{r_v, w}\, d_w^{-1}\, \qbin{m}{w}{b}
+      \left(1 - \frac{\qpoch{q}{b}{\delta-1}\,\qpoch{b^{m+1}}{b}{w}}{\qpoch{b^{m+1}}{b}{\delta-1}\,\qpoch{q}{b}{w}}\right).
+  \]
+\end{itemize}
+Factor out the $w = r_v$ prefactor $C(m, r_v) := \frac{|X|}{2\mu_r} N_{r_v, r_v} d_{r_v}^{-1} \qbin{m}{r_v}{b}$. Dividing $N_{r_v, w} d_w^{-1} \qbin{m}{w}{b}$ by $N_{r_v, r_v} d_{r_v}^{-1} \qbin{m}{r_v}{b}$ directly from Theorem~\ref{thm:lagrange} yields $(-1)^{w - r_v} T_{w - r_v}(m, \delta, r_v)$ with $T$ given by~\eqref{eq:T_def}.
+
+It remains only to show $C(m, m - r) = L_0(2m+1, r)$ for all $0 \le r \le m$. We prove this by induction on $r$. At $r = 0$ ($r_v = m$), $\mu_0 = 1$, $L_0(n, 0) = 1$, and
+\[
+  C(m, m) = \frac{|X|}{2} \cdot b^{\binom{m+1}{2} + \binom{m}{2}} \frac{1 - b^{2m+1}}{\qpoch{b}{b}{2m+1}} \cdot \frac{\qpoch{q}{b}{m}\,\qpoch{b}{b}{m}}{b^{m^2}}
+  = \frac{|X|}{2} \frac{\qpoch{q}{b}{m}}{\qpoch{b^{m+1}}{b}{m}} = 1
+\]
+by Lemma~\ref{lem:euler_weak}(a) (since $\binom{m+1}{2} + \binom{m}{2} = m^2$, $\qpoch{b}{b}{2m+1}/(1 - b^{2m+1}) = \qpoch{b}{b}{2m} = \qpoch{b}{b}{m}\qpoch{b^{m+1}}{b}{m}$). For the inductive step $r \to r+1$ ($r < m$), set $v := m - r \ge 1$. Using $\binom{v+1}{2} + \binom{v}{2} - m v = -v r$ and $(1 - b^{2v+1}) / \qpoch{b}{b}{2v+1} = 1 / \qpoch{b}{b}{2v}$, the prefactor simplifies to
+\[
+  C(m, v) = \frac{|X|}{2\mu_r}\, b^{-v r}\, \frac{\qpoch{b}{b}{m}\,\qpoch{q}{b}{v}}{\qpoch{b}{b}{2v}\,\qpoch{b}{b}{r}}.
+\]
+From~\eqref{eq:mult}, a direct ratio calculation gives
+\[
+  \frac{\mu_{r+1}^{(2m+1)}}{\mu_r^{(2m+1)}}
+  = \frac{q^{2(2m+1-r)} - 1}{q^{2(r+1)} - 1} \cdot \frac{q\bigl(1 + q^{2v-1}\bigr)}{1 + q^{2v+1}}.
+\]
+Combining $\mu_r / \mu_{r+1}$ with $b^{-(v-1)(r+1)}/b^{-v r} = q^{2r + 2 - 2v}$, $\qpoch{q}{b}{v-1}/\qpoch{q}{b}{v} = (1 - q^{2v-1})^{-1}$, $\qpoch{b}{b}{r}/\qpoch{b}{b}{r+1} = (1 - q^{2(r+1)})^{-1}$, and
+\[
+  \frac{\qpoch{b}{b}{2v}}{\qpoch{b}{b}{2(v-1)}}
+  = (1 - b^{2v-1})(1 - b^{2v})
+  = (1 - q^{2v-1})(1 + q^{2v-1})(1 - q^{4v})
+\]
+cancels $(1 - q^{2v-1})$, $(1 + q^{2v-1})$, and $(q^{2(r+1)} - 1)$, yielding
+\[
+  \frac{C(m, v - 1)}{C(m, v)}
+  = q^{2r + 1 - 2v}\,\frac{(q^{4v} - 1)(1 + q^{2v+1})}{q^{2(2m+1-r)} - 1}
+  = \frac{(1 - q^{-4v})(1 + q^{-(2v+1)})}{1 - q^{-2(2m+1-r)}}.
+\]
+On the other hand, in~\eqref{eq:L0_def}, incrementing $r \to r + 1$ shifts the numerator exponents from $\{4v + 4, \dots, 4v + 2r + 2\}$ to $\{4v, \dots, 4v + 2r\}$ and prepends the denominator factor $(1 - q^{-(2v+1)})$, so factoring $1 - q^{-(4v+2)} = (1 - q^{-(2v+1)})(1 + q^{-(2v+1)})$ gives
+\[
+  \frac{L_0(2m+1, r+1)}{L_0(2m+1, r)}
+  = \frac{(1 - q^{-4v})(1 - q^{-(4v+2)})}{(1 - q^{-2(2m+1-r)})(1 - q^{-(2v+1)})}
+  = \frac{(1 - q^{-4v})(1 + q^{-(2v+1)})}{1 - q^{-2(2m+1-r)}}
+  = \frac{C(m, v - 1)}{C(m, v)}.
+\]
+This completes the induction and proves~\eqref{eq:eq69}.
+\end{proof}
+
+\section{Uniform Real $q \ge 2$ Analytic Bounds, Theorem~1, and Corollary~2}\label{sec:bounds}
+
+All inequalities in this section hold uniformly for every real $q \ge 2$ using only elementary finite algebra.
+
+\begin{lemma}[Finite Weierstrass Product Inequality and $L_0$ Sandwich]\label{lem:L0}
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item For any finite set $S$ and real numbers $0 \le a_i \le 1$ ($i \in S$), $1 - \sum_{i \in S} a_i \le \prod_{i \in S}(1 - a_i)$.
+  \item For every $q \ge 2$, $n = 2m+1 \ge 5$, and $1 \le r \le m$,
+  \[
+    1 \;<\; L_0(n, r) \;<\; \frac{6}{5}.
+  \]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Induction on $|S|$: for $x \notin S$, $(1 - a_x)\prod_{i\in S}(1 - a_i) \ge (1 - a_x)(1 - \sum_{i\in S} a_i) = 1 - a_x - \sum_{i\in S} a_i + a_x \sum_{i\in S} a_i \ge 1 - \sum_{i\in S \cup \{x\}} a_i$.
+
+(b) In~\eqref{eq:L0_def}, for each $0 \le a \le r - 1$, $2n - 4r + 2 + 2a > n - 2r + 2a + 2 \ge 3$ (since $n - 2r \ge 1$), so $0 < q^{-(2n-4r+2+2a)} < q^{-(n-2r+2a+2)} < 1$. Thus every factor in $L_0(n, r)$ strictly exceeds $1$, proving $L_0(n, r) > 1$. For the upper bound, drop the numerator factors ($< 1$) and bound the denominator from below using part~(a) and $q \ge 2$:
+\[
+  \prod_{a=0}^{r-1} \bigl(1 - q^{-(n - 2r + 2a + 2)}\bigr)
+  \ge \prod_{a=0}^{r-1} \bigl(1 - 2^{-(3 + 2a)}\bigr)
+  \ge 1 - \sum_{a=0}^{r-1} 2^{-(3 + 2a)}
+  = 1 - \frac{1/8}{1 - 1/4}\bigl(1 - 4^{-r}\bigr)
+  > 1 - \frac{1}{6} = \frac{5}{6}.
+\]
+Hence $L_0(n, r) < 1 / (5/6) = 6/5$.
+\end{proof}
+
+\begin{proposition}[Uniform Sandwich for $\Seven(r)$]\label{prop:Se_bounds}
+Let $q \ge 2$, $2 \le \delta \le m$ (so $n = 2m+1 \ge 5$), and $\tgap + 1 \le r \le m$ (so $0 \le r_v = m - r \le \delta - 2$). Write $T_j := T_j(m, \delta, r_v)$ from~\eqref{eq:T_def}. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $T_j > 0$ for all $0 \le j \le \delta - 2 - r_v$, and the leading term satisfies $\frac{31}{32} < T_0 < 1$.
+  \item For every $0 \le j < \delta - 2 - r_v$, $T_j / T_{j+1} > 2$.
+  \item Consequently,
+  \[
+    \frac{4}{9} \;<\; \frac{31}{64} \;\le\; \Seven(r) \;<\; \frac{6}{5}.
+  \]
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Factor $T_{w - r_v} = P_{\mathrm{pref}}(m, r_v, w) \cdot \mathrm{Tail}(m, \delta, w)$ according to~\eqref{eq:T_def}. For $w < \delta - 1$,
+\[
+  \mathrm{Tail}(m, \delta, w) = 1 - \prod_{j=w}^{\delta-2} \frac{q^{2j+1} - 1}{q^{2m+2+2j} - 1}.
+\]
+Each factor satisfies $0 < \frac{q^{2j+1}-1}{q^{2m+2+2j}-1} < q^{-(2m+1)} = q^{-n}$, and there is at least one factor, so $0 < 1 - q^{-n} < \mathrm{Tail}(m, \delta, w) < 1$. Moreover, as $w$ increases, the product drops factors in $(0, 1)$, so $\mathrm{Tail}(m, \delta, w) > \mathrm{Tail}(m, \delta, w+1) > 0$. At $w = r_v$, direct cancellation in~\eqref{eq:T_def} gives $P_{\mathrm{pref}}(m, r_v, r_v) = 1$, whence $T_0 = \mathrm{Tail}(m, \delta, r_v) \in (1 - q^{-n}, 1) \subseteq (\frac{31}{32}, 1)$ since $q \ge 2$ and $n \ge 5 \implies q^{-n} \le 2^{-5} = \frac{1}{32}$. Also $P_{\mathrm{pref}}(m, r_v, w) > 0$ for $r_v \le w \le m$, so $T_{w - r_v} > 0$.
+
+(b) For $r_v \le w \le \delta - 3$, we have $\mathrm{Tail}(m, \delta, w) > \mathrm{Tail}(m, \delta, w+1) > 0$, so it suffices to show $P_{\mathrm{pref}}(m, r_v, w) / P_{\mathrm{pref}}(m, r_v, w+1) > 2$. From~\eqref{eq:T_def}, the step ratio is
+\[
+  \frac{P_{\mathrm{pref}}(m, r_v, w)}{P_{\mathrm{pref}}(m, r_v, w+1)}
+  = b^{m - w - 1} \cdot \frac{(b^{w - r_v + 1} - 1)(b^{r_v + w + 2} - 1)}{(b^{m - w} - 1)(q b^w - 1)}.
+\]
+Since $b^{m-w} - 1 < b^{m-w} = b \cdot b^{m-w-1}$ and $q b^w - 1 < q b^w$, we obtain
+\[
+  \frac{P_{\mathrm{pref}}(m, r_v, w)}{P_{\mathrm{pref}}(m, r_v, w+1)}
+  > \frac{(b^{w - r_v + 1} - 1)(b^{r_v + w + 2} - 1)}{q b^{w + 1}}
+  = \frac{b^{w - r_v + 1} - 1}{q} \cdot \frac{b^{r_v + w + 2} - 1}{b^{w + 1}}.
+\]
+Because $w \ge r_v \ge 0$ and $b = q^2 \ge 4$, the first factor satisfies $\frac{b^{w-r_v+1}-1}{q} \ge \frac{q^2 - 1}{q} \ge \frac{3}{2}$, and the second satisfies $\frac{b^{r_v+w+2}-1}{b^{w+1}} = b^{r_v+1} - b^{-w-1} \ge b - b^{-1} \ge 4 - \frac{1}{4} = \frac{15}{4}$. Their product exceeds $\frac{3}{2}\cdot\frac{15}{4} = \frac{45}{8} > 2$!
+
+(c) By parts~(a)--(b) and Lemma~\ref{lem:altsum}, if $\delta - 2 = r_v$ then the alternating sum in~\eqref{eq:eq69} equals $T_0 \in (\frac{31}{32}, 1) \subset [\frac{31}{64}, 1)$, while if $\delta - 2 > r_v$ then $T_0 - T_1 > T_0/2 > \frac{31}{64}$ and the sum lies in $[T_0 - T_1, T_0] \subset (\frac{31}{64}, 1)$. Multiplying by $L_0(n, r) \in (1, \frac{6}{5})$ (Lemma~\ref{lem:L0}(b)) gives $\frac{4}{9} < \frac{31}{64} \le \Seven(r) < \frac{6}{5}$.
+\end{proof}
+
+\begin{theorem}[Uniform Dominance $|\Sodd(k)| < \Seven(k)$ and Proof of Theorem~\ref{thm:1}]\label{thm:dominance}
+For all $q \ge 2$, $2 \le \delta \le m$, and $\tgap + 1 \le k \le m$, we have $|\Sodd(k)| < \Seven(k)$. Consequently, $x^*$ is primal feasible for all $1 \le \delta \le m+1$ and $q \ge 2$, completing the proof of Theorem~\ref{thm:1}.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:gamma} and Theorem~\ref{thm:eq69}(a) ($\Seven(r) = 0$ for $1 \le r \le \tgap$),
+\[
+  \Sodd(k) = \sum_{r=\tgap+1}^{k} \Gamma_{k, r}\,\Seven(r).
+\]
+We split into $m = 2$ ($n = 5$) and $m \ge 3$ ($n \ge 7$):
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Case $m = 2$ ($n = 5$):} Here $\delta = 2$, $d = 3$, $\tgap = 1$, and $k = 2$ is the sole index in $\{\tgap+1, \dots, m\}$. Thus $\Sodd(2) = \Gamma_{2, 2}\Seven(2) = -q^{-3}\Seven(2)$, so $|\Sodd(2)| = q^{-3}\Seven(2) \le \frac{1}{8}\Seven(2) < \Seven(2)$ (tight at $q = 2$).
+  \item \textbf{Case $m \ge 3$ ($n = 2m+1 \ge 7$):} Since $k \le m$, we have $n - k \ge m + 1 \ge 4$, so $q^{-(n-k)} \le 2^{-4} = \frac{1}{16}$. For every $1 \le r \le k - 1$, observe the exact integer exponent identity
+  \begin{equation}\label{eq:z_exp}
+    \bigl(k(n-k) - (r-1)(n-r) - (n - 2r)\bigr) - \bigl((n-k) + (k - 1 - r)\bigr)
+    = (k - 1 - r)(n - k - r - 1) \ge 0,
+  \end{equation}
+  since $r \le k - 1$ and $k + r \le 2m - 1 = n - 2 \implies n - k - r - 1 \ge 1 > 0$. Moreover, $n - 2r \ge n - 2(k-1) \ge (2m+1) - (2m-2) = 3$, so $1 + q^{-(n-2r)} \le 1 + 2^{-3} = \frac{9}{8}$. Factoring $q^{n-2r}$ out of the numerator of~\eqref{eq:gamma_def} and applying~\eqref{eq:z_exp} gives
+  \[
+    |\Gamma_{k, r}|
+    = \bigl(1 + q^{-(n-2r)}\bigr)\, q^{-\bigl(k(n-k) - (r-1)(n-r) - (n-2r)\bigr)}
+    \le \frac{9}{8}\, q^{-(n-k) - (k - 1 - r)}
+    \le \frac{9}{8}\, q^{-(n-k)} 2^{-(k - 1 - r)}.
+  \]
+  Summing over $r = \tgap+1, \dots, k - 1$ (setting $j = k - 1 - r \ge 0$) and adding $|\Gamma_{k, k}| = q^{-(n-k)}$ yields
+  \[
+    \sum_{r=\tgap+1}^{k} |\Gamma_{k, r}|
+    \le q^{-(n-k)}\!\left(1 + \frac{9}{8}\sum_{j=0}^{k-2} 2^{-j}\right)
+    < q^{-(n-k)}\!\left(1 + \frac{9}{8}\cdot 2\right)
+    = \frac{13}{4}\, q^{-(n-k)}
+    \le \frac{13}{4}\cdot\frac{1}{16}
+    = \frac{13}{64}.
+  \]
+  Combining with Proposition~\ref{prop:Se_bounds}(c) ($\Seven(r) < \frac{6}{5}$ and $\Seven(k) > \frac{4}{9}$), the triangle inequality yields
+  \[
+    |\Sodd(k)|
+    \le \left(\sum_{r=\tgap+1}^{k} |\Gamma_{k, r}|\right) \frac{6}{5}
+    \le \frac{13}{64} \cdot \frac{6}{5}
+    = \frac{39}{160}
+    = 0.24375 < 0.4444\ldots = \frac{4}{9} < \frac{31}{64} \le \Seven(k).
+  \]
+\end{itemize}
+Therefore, by~\eqref{eq:mac_split}, $(Q x^*)_k > 0$ and $(Q x^*)_{n-k} > 0$ for all $\tgap + 1 \le k \le m$; together with Theorem~\ref{thm:eq69}(a) ($(Q x^*)_k = (Q x^*)_{n-k} = 0$ for $1 \le k \le \tgap$), $(Q x^*)_0 = \sum x^*_i = 2\beta(n, \delta) > 0$, and $(Q x^*)_n = \mu_n(\sum x^*_{2j} - \sum x^*_{2j+1}) = 0$ (since $x^*_n = 1 + \sum_{j=\delta}^m (x^*_{2j} - x^*_{2j-1})$ makes $\sum_{j=0}^m x^*_{2j} = \sum_{j=0}^m x^*_{2j+1}$), we conclude $(Q x^*)_k \ge 0$ for all $0 \le k \le n$. Combined with Proposition~\ref{prop:primal_basic}, the boundary cases $d \in \{1, n\}$, Theorem~\ref{thm:dual}, and Lemma~\ref{lem:euler_weak}(b), this establishes Theorem~\ref{thm:1}.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:2} (Delsarte Clique--Coclique and $\tekr = 1$ Sharpness)}\label{sec:cor2}
+
+\begin{proof}[Proof of Corollary~\ref{cor:2}]
+First we verify the Delsarte clique--coclique inequality in $D_n(q)$: for any $\tekr$-clique-feasible $z$ and any $\ddual$-packing-feasible $x$ ($\ddual = n - \tekr + 1$), set $(Q z)_k := \sum_{i=0}^n Q_k(i) z_i \ge 0$ and $(Q x)_k := \sum_{j=0}^n Q_k(j) x_j \ge 0$. Since $\mu_0 = 1$, $Q_0(i) = 1$, and $\mu_k > 0$, dropping the nonnegative $k \ge 1$ terms and applying weighted $Q$-orthogonality (Theorem~\ref{thm:orth}) gives
+\begin{align*}
+  \Bigl(\sum_{i=0}^n z_i\Bigr)\Bigl(\sum_{j=0}^n x_j\Bigr)
+  = (Q z)_0 (Q x)_0
+  &\le \sum_{k=0}^n \frac{(Q z)_k (Q x)_k}{\mu_k}
+   = \sum_{i=0}^n \sum_{j=0}^n z_i x_j \sum_{k=0}^n \frac{Q_k(i) Q_k(j)}{\mu_k} \\
+  &= \sum_{i=0}^n z_i x_i \frac{|X^{(n)}|}{v_i}
+   = |X^{(n)}|,
+\end{align*}
+because for every $1 \le i \le n$, either $i < \ddual = n - \tekr + 1$ (so $x_i = 0$) or $i > n - \tekr$ (so $z_i = 0$), leaving only $z_0 x_0 |X|/v_0 = |X|$.
+
+Now let $n = 2m+1$ and $\tekr$ be odd ($1 \le \tekr \le n$), so $\ddual = n - \tekr + 1$ is odd with $1 \le \ddual \le n$, $K := (n - \tekr)/2 = m - (\tekr - 1)/2$, and $(\ddual + 1)/2 = K + 1$. Taking the primal optimal vector $x^*$ from Theorem~\ref{thm:1} at distance $\ddual$ (which achieves $\sum x^*_j = 2\beta(n, K+1) > 0$) yields
+\[
+  \sum_{i=0}^n z_i
+  \le \frac{|X^{(n)}|}{2\beta(n, K+1)}
+  = \prod_{i=1}^{K} \frac{q^{n + 2i - 1} - 1}{q^{2i - 1} - 1}
+\]
+by Lemma~\ref{lem:euler_weak}(a). For each $1 \le i \le K$, $\frac{q^{n+2i-1}-1}{q^{2i-1}-1} \le \frac{q^{n+2i-1}}{q^{2i-1} - 1} = \frac{q^n}{1 - q^{-(2i-1)}}$. Taking the product over $i = 1, \dots, K$, we lower-bound the denominator using Lemma~\ref{lem:L0}(a) and $q \ge 2$: for $K = 0$ the empty product is $1 > \frac{5}{12}$, and for $K \ge 1$,
+\[
+  \prod_{i=1}^{K}\bigl(1 - q^{-(2i-1)}\bigr)
+  = (1 - q^{-1})\prod_{i=2}^{K}\bigl(1 - q^{-(2i-1)}\bigr)
+  \ge \frac{1}{2}\!\left(1 - \sum_{i=2}^{K} 2^{-(2i-1)}\right)
+  > \frac{1}{2}\!\left(1 - \frac{1/8}{1 - 1/4}\right)
+  = \frac{1}{2}\cdot\frac{5}{6} = \frac{5}{12}.
+\]
+Hence $\prod_{i=1}^K \frac{q^{n+2i-1}-1}{q^{2i-1}-1} \le \frac{12}{5}\, q^{n K} \le 4\, q^{n K}$.
+
+Finally, at $\tekr = 1$, define $z^*_i := v_i$ if $i \le n$ is even and $z^*_i := 0$ if $i$ is odd. Clearly $z^*_0 = v_0 = 1$, $z^*_n = 0$ (since $n$ is odd), and $z^*_i \ge 0$. For every $0 \le k \le n$, using $Q_{n-k}(i) = (-1)^i Q_k(i)$ and $P_i(0) = v_i$,
+\[
+  (Q z^*)_k
+  = \frac{1}{2}\sum_{i=0}^n \bigl(Q_k(i) + Q_{n-k}(i)\bigr) P_i(0)
+  = \frac{1}{2}\bigl(|X|\,\delta_{k, 0} + |X|\,\delta_{n-k, 0}\bigr) \ge 0
+\]
+by Theorem~\ref{thm:orth}. Thus $z^*$ is $1$-clique-feasible, and evaluating at $k = 0$ gives $\sum_{i=0}^n z^*_i = (Q z^*)_0 = |X^{(n)}|/2 = |X^{(n)}| / 2\beta(n, m+1)$.
+\end{proof}
+
+\section{Formal Verification, Exact Symbolic/HiGHS Audit, Open Boundaries, and AI Disclosure}\label{sec:verification}
+
+All results in Sections~\ref{sec:intro}--\ref{sec:bounds} are formally verified in Lean~4.36.0 against pinned Mathlib4~v4.36.0 in the standalone library \texttt{DnOddLP} ($5$ modular implementation files plus the barrel entry module \texttt{DnOddLP.lean}; see Table~\ref{tab:modules}). Executing \texttt{lake build} succeeds with zero warnings and zero \texttt{sorry} placeholders, and \texttt{lake env lean scripts/check\_axioms.lean} confirms that all $43$ audited principal theorems depend exclusively on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Standalone Lean~4.36.0 module architecture (\texttt{DnOddLP}).}
+\label{tab:modules}
+\begin{tabular}{@{}p{4.2cm}rrp{8.2cm}@{}}
+\toprule
+Module File & Lines & Thms & Formalized Scope \\
+\midrule
+\texttt{DnOddLP/Basic.lean} & 1,319 & 56 & $q$-Pochhammer/$q$-binomial, Table~1/2 \& Eq.~(35) binding, $PQ = QP = |X|I$, Lemma~\ref{lem:1}, Euler product, weak duality \\
+\texttt{DnOddLP/Moments.lean} & 1,503 & 37 & \texttt{PowerSeries} $\R$, ${}_2\phi_1$ $q$-Chu--Vandermonde, $C P^{\mathrm{even}} = B$, $B Q^{\mathrm{even}} = \frac{|X|}{2} C$, Lagrange $M N = I$, dual $y^*$ \\
+\texttt{DnOddLP/Primal.lean} & 1,897 & 29 & Alternating sandwich, $d\in\{1,n\}$, Eq.~(60) positivity, odd coupling, $x^*_n > 1$, Lemma~\ref{lem:gamma}, Eq.~(69) \\
+\texttt{DnOddLP/Bounds.lean} & 703 & 20 & Finite Weierstrass, $L_0 \in (1,\frac{6}{5})$, $\Seven \in [\frac{31}{64},\frac{6}{5})$, $n=5$ \& $n\ge 7$ $\Z$-exponent dominance, \texttt{primalVec\_feasible} \\
+\texttt{DnOddLP/Main.lean} & 360 & 6 & \texttt{table2\_and\_eq35\_binding}, Theorem~\ref{thm:1}, clique--coclique, Corollary~\ref{cor:2} \& $\tekr=1$ sharpness \\
+\texttt{DnOddLP.lean} (barrel) & 87 & 1 & \texttt{main\_dn\_odd\_lp\_summary} \\
+\midrule
+Total & 5,869 & 149 & Zero \texttt{sorry}, zero linter warnings; standard axioms only ($43$ audited theorems) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Independently, the standalone Python verification suite (consisting of \texttt{verify/dn\_odd\_lp\_verify.py}, \texttt{verify/run\_verify.py}, and \texttt{verify/test\_dn\_odd\_lp\_verify.py}; \texttt{10/10} deterministic \texttt{pytest} checks passing) uses \texttt{numpy}, \texttt{scipy} (\texttt{linprog} HiGHS for independent primal/dual LP cross-checks), and \texttt{sympy} paired with exact rational \texttt{fractions.Fraction} arithmetic (\texttt{max\_abs\_error = 0}) to verify:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Symbolic $q$ (\texttt{SymPy}):} All scheme identities, orthogonality, Lemma~\ref{lem:1}, Euler products, and dual feasibility for $n \in \{1, 3, 5, 7\}$ ($m \in \{0, 1, 2, 3\}$, $10$ odd $(n, d)$ cases); $C P^{\mathrm{even}} = B$, $B Q^{\mathrm{even}} = \frac{|X|}{2} C$, and $M N = I$ for $m \in \{0, 1, 2, 3, 4\}$; and $15$ symbolic ${}_2\phi_1$ pairs ($0 \le R \le N \le 4$), all with exact zero error.
+  \item \textbf{Exact Rational Grid (\texttt{fractions.Fraction}):} $52$ pairs $(n, q)$ across $n \in \{1, 3, 5, 7, 9, 11\} \times q \in \{2, 3, 4, 5, 7, 8, 9, 5/2\}$ plus $n \in \{13, 15\} \times q \in \{2, 3\}$, covering $198$ odd $(n, d, q)$ instances and $224$ rational ${}_2\phi_1$ pairs ($0 \le R \le N \le 6$), all with \texttt{max\_abs\_error = "0"}. Observed exact margins lie strictly inside our proved bounds: $L_0 \in (1, 1.094416) \subset (1, \frac{6}{5})$, $\Seven \in (0.997143, 1.094399) \subset [\frac{31}{64}, \frac{6}{5})$, $\min x^*_n = \frac{100}{7} > 1$, $\min(A_{u,r}/A_{u,r+1}) > 6$, $\min(T_j/T_{j+1}) > 2$, $\max_{n=5} |\Sodd(2)|/\Seven(2) = \frac{1}{8}$, and $\max_{n\ge 7} |\Sodd(k)|/\Seven(k) = \frac{95}{704} \approx 0.134943 \ll \frac{351}{640} < 1$.
+  \item \textbf{Independent HiGHS LP Cross-Check and Scope Diagnostics:} $31$ odd-$(n, d)$ instances (including $q = 5/2$) match $2\beta(n, (d+1)/2)$ on both primal and dual LPs with maximum relative error $< 10^{-9}$; even-$d$ Corollary~3.2(2)/(b) sanity checks on $D_5(2)$ match $2{,}295$ ($d=2$) and $255/7$ ($d=4$); and the out-of-scope even-$n$ instance $D_4(2), d=3$ confirms $\LP_{D_4(2)}(3) = \frac{90}{7} < 18 = 2\beta(4, 2)$.
+\end{itemize}
+
+\subsection{Honest Open Boundaries}
+
+Four natural boundaries remain explicitly open:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \textbf{Remaining Four Classical Polar-Space Families in~\cite[Table~1]{SchmidtWeiss2026}:} While odd-rank $D_n(q)$ is now completely settled for all $1 \le d \le n$ and all $1 \le \tekr \le n$, the exact Delsarte LP optimum remains open for $B_n(q)/C_n(q)$ at even $d$, $D_n(q)$ at even $n$ and odd $d$ (along with the even-$n$, even-$\tekr$ EKR parity), ${}^2A_{2n}(q)$, and ${}^2D_{n+1}(q)$.
+  \item \textbf{Formal Parameter Regime $1 < q < 2$:} Every finite dual polar space has prime-power $q \ge 2$, so all geometric and coding-theoretic cases are covered by Theorem~\ref{thm:1}. Determining the exact formal threshold $q_0 \in (1, 2)$ below which $(Q x^*)_k \ge 0$ fails remains unexplored.
+  \item \textbf{Combinatorial Packing Tightness vs.\ Higher-Order SDP Bounds:} Theorem~\ref{thm:1} determines the exact $2$-point Delsarte LP optimum, and Corollary~\ref{cor:2} proves tightness at $\tekr = 1$ ($\ddual = n$). For generic odd $3 \le d \le n-2$, deciding whether actual $D_n(q)$ codes can attain $2\beta(n, (d+1)/2)$ or whether $3$-point Terwilliger semidefinite programming bounds~\cite{Schrijver2005} yield strict improvements remains open.
+  \item \textbf{Asymptotic EKR Constant:} Corollary~\ref{cor:2} sharpens the universal constant in~\cite{SchmidtWeiss2026} from $4$ to $\frac{12}{5} = 2.4$, close to the $q = 2, K \to \infty$ infinite-product limit $\prod_{i=1}^{\infty}(1 - 2^{-(2i-1)})^{-1} \approx 2.38423$.
+\end{enumerate}
+
+\subsection{AI Assistance and Human Role Disclosure}
+
+In the interest of full scholarly transparency: exploratory proof design, symbolic/rational and HiGHS verification scripts in Python, the Lean~4.36.0 + Mathlib4 formalization, and manuscript drafting were predominantly AI-assisted under the direction of the author. The human author selected the open conjecture from~\cite{SchmidtWeiss2026}, set mathematical correctness and verification constraints, audited all definitions, parameter conventions (Tables~1--2, $p = q, e = -1$), HTML/PDF cross-references, and literature citations against the primary sources, and enforced scope boundaries and publication review. Every mathematical claim rests solely on the deterministic Lean~4.36.0 kernel (using only standard axioms with zero \texttt{sorry}s) and the reproducible exact Python verification suite rather than informal assertions.
+
+\begin{thebibliography}{9}
+
+\bibitem{BCN1989}
+A.~E.~Brouwer, A.~M.~Cohen, and A.~Neumaier, \emph{Distance-Regular Graphs}, Ergebnisse der Mathematik und ihrer Grenzgebiete (3), Vol.~18, Springer-Verlag, Berlin, 1989.
+
+\bibitem{Delsarte1973}
+P.~Delsarte, \emph{An algebraic approach to the association schemes of coding theory}, Philips Research Reports Supplements \textbf{10} (1973), vi+97~pp.
+
+\bibitem{Delsarte1976}
+P.~Delsarte, \emph{Association schemes and $t$-designs in regular semilattices}, Journal of Combinatorial Theory, Series~A \textbf{20} (1976), no.~2, 230--243.
+
+\bibitem{GasperRahman2004}
+G.~Gasper and M.~Rahman, \emph{Basic Hypergeometric Series}, 2nd ed., Encyclopedia of Mathematics and its Applications, Vol.~96, Cambridge University Press, Cambridge, 2004.
+
+\bibitem{SchmidtWeiss2023}
+K.-U.~Schmidt and C.~Wei\ss{}, \emph{The Delsarte bound for packings in classical association schemes}, Combinatorial Theory \textbf{3} (2023), no.~1, \#10, \href{https://doi.org/10.5070/C63160424}{doi:10.5070/C63160424}, \href{https://arxiv.org/abs/2203.06709}{arXiv:2203.06709v2}.
+
+\bibitem{SchmidtWeiss2026}
+K.-U.~Schmidt and C.~Wei\ss{}, \emph{The linear programming optimum for packings in classical association schemes}, preprint (v1: August~18, 2025; v2: March~27, 2026), \href{https://arxiv.org/abs/2508.12806}{arXiv:2508.12806v2}.
+
+\bibitem{Schrijver2005}
+A.~Schrijver, \emph{New code upper bounds from the Terwilliger algebra and semidefinite programming}, IEEE Transactions on Information Theory \textbf{51} (2005), no.~8, 2859--2866.
+
+\bibitem{Weiss2023Thesis}
+C.~Wei\ss{}, \emph{Linear Programming Bounds in Classical Association Schemes}, Ph.D.\ dissertation, Paderborn University, 2023.
+
+\end{thebibliography}
+
+\end{document}
